@@ -153,7 +153,7 @@ dialog img{width:100%;border-radius:14px;display:block}
   <div id="cols" style="margin-top:34px">
    <div class="stack"><h2>다독임이 필요한 분</h2><div id="care"></div><div class="row"><button class="line" id="refresh">새로고침</button><button class="line" id="edit" hidden>내 선수와 이름 설정</button></div></div>
    <div class="stack"><h2>나눔과 응원</h2>
-    <div><label for="say">나누고 싶은 말씀이나 응원 한마디</label><textarea id="say" maxlength="500"></textarea></div>
+    <div><label for="say">나누고 싶은 말씀이나 응원 한마디</label><textarea id="say" maxlength="500"></textarea><p class="small">참여자 모두에게 보입니다. 다른 분의 건강이나 가정 형편처럼 사적인 이야기는 그분의 허락 없이 적지 말아 주세요.</p></div>
     <button class="main" id="sayb">나누기</button><div id="posts"></div></div>
   </div>
  </div>
@@ -165,7 +165,9 @@ dialog img{width:100%;border-radius:14px;display:block}
   <div><label>꾸미기</label><div class="pick" id="pa"></div></div>
   <div><label for="hide">다른 분들에게 내 이름을</label><select id="hide"><option value="">보이기</option><option value="1">숨기기 (이름 없는 선수로 보입니다)</option></select></div>
   <div id="roomb"><label for="room">참여 코드 (운영자가 알려 드립니다)</label><input id="room" maxlength="20" inputmode="numeric" autocomplete="off"></div>
-  <div id="agreeb"><label class="chk"><input type="checkbox" id="agree"><span>내 이름(별명)과 읽은 기록이 운영자에게 저장되고 함께 읽는 분들에게 보이는 데 동의합니다. 성경 읽기 기록은 나의 신앙을 드러낼 수 있는 정보임을 알고 있습니다. 만 16세 미만은 보호자가 동의해 주세요.</span></label><a class="quiet" href="#privacy" style="display:inline-block;padding-block:10px">개인정보 안내 자세히 보기</a></div>
+  <div id="agreeb"><p class="small">이름(별명)과 읽은 날짜, 나눈 글이 운영자에게 저장되고 함께 읽는 분들에게 보입니다. 신앙을 드러낼 수 있는 민감한 정보입니다. 동의하지 않아도 혼자 읽기는 그대로 쓰실 수 있고, 동의한 뒤에도 "내 기록"에서 언제든 나갈 수 있습니다.</p>
+   <label class="chk"><input type="checkbox" id="agree"><span>신앙을 드러낼 수 있는 나의 읽기 기록과 이름(별명), 나눈 글을 위와 같이 저장하고 보여 주는 데 명시적으로 동의합니다.</span></label>
+   <label class="chk"><input type="checkbox" id="age"><span>만 16세 이상입니다. 16세 미만이라면 부모님이나 보호자가 이 화면을 함께 보고 동의했습니다.</span></label><a class="quiet" href="#privacy" style="display:inline-block;padding-block:10px">개인정보 안내 자세히 보기</a></div>
   <div class="row"><button class="main" id="joinb">참여하기</button><button class="line" id="joinx" hidden>그만두기</button></div>
  </div>
 </section>
@@ -186,23 +188,25 @@ dialog img{width:100%;border-radius:14px;display:block}
 
 <section data-v="privacy" class="pad prose" hidden style="max-width:700px">
  <h2>개인정보 안내</h2>
- <p>이 앱은 혼자 읽을 때는 아무 정보도 밖으로 보내지 않습니다. 함께 읽기에 참여하실 때만 아래 정보를 저장합니다.</p>
+ <p>혼자 읽을 때는 읽은 기록이 휴대폰 밖으로 나가지 않습니다. 함께 읽기에 참여하실 때만 아래 정보를 운영자가 저장합니다. 참여는 자유이고, 참여하지 않아도 성경 읽기와 읽기표는 모두 쓰실 수 있습니다.</p>
+  <h3>어떻게 보호하나요</h3>
+  <ul><li>참여 코드를 아는 분만 함께 읽기를 볼 수 있습니다. 코드와 초대 링크는 우리 모임 밖에 알리지 말아 주세요.</li><li>이름을 숨기면 다른 분의 앱으로 이름과 선수 모양을 아예 보내지 않습니다.</li><li>기록은 암호화된 연결(https)로 오가고, 저장된 스프레드시트는 운영자만 엽니다.</li><li>광고, 방문 통계, 추적 쿠키를 쓰지 않습니다. 기록을 팔거나 다른 곳에 넘기지 않습니다.</li><li>기록이 새어 나가는 일이 생기면 운영자가 법에 따라 감독기관과 해당되는 분들께 알립니다.</li></ul>
  <h3>내 휴대폰에만 남는 것</h3>
  <p>읽은 날, 하이라이트, 글자 크기와 번역본 설정은 이 휴대폰의 브라우저에 저장됩니다. 말씀 그림도 휴대폰 안에서 만듭니다.</p>
  <h3>함께 읽기에 참여하면 저장되는 것</h3>
  <ul><li>이름 또는 별명, 이름 공개 여부, 고른 선수 모양</li><li>몇 일차를 어느 날짜에 완료로 표시했는지</li><li>나눔 글, 응원, 다독임 메시지와 보낸 시각</li><li>동의한 시각, 기기를 구분하는 무작위 번호</li></ul>
  <p>전화번호, 이메일, 주소, 위치는 묻지도 저장하지도 않습니다.</p>
  <h3>왜 저장하나요</h3>
- <p>모두가 빠짐없이 통독을 마치도록 서로의 진도를 보고 응원하기 위해서입니다. 광고나 다른 목적으로 쓰지 않습니다. 성경 읽기 기록은 신앙을 드러낼 수 있는 민감한 정보라서, 참여하시기 전에 따로 동의를 받습니다.</p>
+ <p>모두가 빠짐없이 통독을 마치도록 서로의 진도를 보고 응원하기 위해서입니다. 광고나 다른 목적으로 쓰지 않습니다. 성경 읽기 기록은 신앙을 드러낼 수 있는 민감한 정보라서, 참여하시기 전에 따로 동의를 받습니다. 법적 근거는 여러분의 명시적 동의(유럽 개인정보보호법 GDPR 제6조 1항 a, 제9조 2항 a)입니다. 기록으로 사람을 자동 평가하거나 판단하지 않습니다.</p>
  <h3>누가 볼 수 있나요</h3>
  <ul><li>함께 읽는 분: 선수의 진도와 나눔 글을 봅니다. 이름을 숨기면 이름 없는 선수로 보입니다. 다만 참여자가 적으면 누구인지 짐작될 수 있습니다.</li><li>운영자: 스프레드시트에서 모든 기록과 이름을 봅니다. 이름을 숨겨도 운영자에게는 보이니, 원하지 않으시면 별명을 쓰세요.</li><li>받은 다독임 메시지는 앱에서 받은 분에게만 보입니다. 운영자는 시트에서 볼 수 있습니다.</li></ul>
  <h3>어디에 저장되나요</h3>
- <p>운영자의 Google 스프레드시트에 저장되며, Google의 서버는 유럽 밖에 있을 수 있습니다. 앱 화면은 GitHub에서 열리고, GitHub와 Google은 서비스 운영을 위해 접속 IP 주소를 기록할 수 있습니다.</p>
+ <p>운영자의 Google 스프레드시트에 저장되며, Google의 서버는 유럽 밖에 있을 수 있습니다. 앱 화면은 GitHub에서 열리고, GitHub와 Google은 서비스 운영을 위해 접속 IP 주소를 기록할 수 있습니다. 두 회사는 유럽과 미국 사이의 개인정보 보호 협정(EU-U.S. Data Privacy Framework)을 지키기로 인증했다고 밝히고 있습니다. 자세한 내용: <a href="https://policies.google.com/privacy/frameworks?hl=ko" target="_blank" rel="noopener">Google</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a>. 본문에서 새번역이나 현대인의 성경 링크를 누르면 YouVersion 사이트로 옮겨 가며, 그곳의 개인정보 안내가 적용됩니다.</p>
  <h3>언제 지워지나요</h3>
  <p>통독이 끝난 뒤 2028년 1월 31일에 모두 지웁니다. 그 전에도 "내 기록"의 "함께 읽기에서 나가기"를 누르면 이름, 읽은 기록, 나눔 글, 다독임이 바로 지워집니다. 다만 스프레드시트의 이전 버전 기록에는 한동안 남을 수 있습니다.</p>
  <h3>내가 할 수 있는 일</h3>
- <p>내 정보를 보고, 고치고, 지우고, 동의를 거둘 수 있습니다. 앱에서 직접 하시거나 운영자에게 말씀해 주세요. 네덜란드 개인정보 감독기관(Autoriteit Persoonsgegevens)에 불만을 낼 수도 있습니다.</p>
- <h3>운영자</h3><p id="operator"></p>
+ <ul><li>내 정보를 보고, 고치고, 지울 수 있습니다.</li><li>동의를 언제든 거둘 수 있습니다. "내 기록"에서 "함께 읽기에서 나가기"를 누르면 됩니다. 거두기 전까지의 이용에는 영향이 없습니다.</li><li>내 기록을 받아 가거나, 잠시 쓰지 말아 달라고 요청할 수 있습니다.</li></ul><p>앱에서 직접 하시거나 아래 운영자에게 말씀해 주세요. 네덜란드 개인정보 감독기관(<a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">Autoriteit Persoonsgegevens</a>)에 불만을 낼 수도 있습니다.</p>
+ <h3>운영자</h3><p id="operator"></p><p class="small">이 안내를 고친 날: 2026년 12월 29일</p>
 </section>
 
 <section data-v="read" id="read" hidden>
@@ -539,7 +543,7 @@ const sync = async () => {
 const act = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } btn.disabled = false; };
 $('joinb').onclick = e => act(e.target, async () => {
   const name = $('name').value.trim(), hide = !!$('hide').value, code = editing ? st.me.code : (room || $('room').value.trim());
-  if (!name) return toast('이름이나 별명을 적어 주세요.'); if (LIVE && !code) return toast('참여 코드를 적어 주세요.'); if (!editing && !$('agree').checked) return toast('개인정보 안내를 읽고 동의해 주세요.');
+  if (!name) return toast('이름이나 별명을 적어 주세요.'); if (LIVE && !code) return toast('참여 코드를 적어 주세요.'); if (!editing && !$('agree').checked) return toast('개인정보 안내를 읽고 동의해 주세요.'); if (!editing && !$('age').checked) return toast('만 16세 이상인지, 또는 보호자가 동의했는지 표시해 주세요.');
   const me = { ...(st.me || { id: rnd(16), key: rnd(32) }), name, code, hide }, was = editing;
   if (LIVE) await call('save', { log: st.log, av: pickAv, agree: true }, me);
   st.me = me; st.av = pickAv; st.dirty = false; editing = false; keep(); draw(); scrollTo(0, 0); toast(was ? '저장했습니다.' : '함께 읽기에 참여했습니다.');

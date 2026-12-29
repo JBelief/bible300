@@ -90,7 +90,8 @@ select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--so
 dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 28px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#0009}
 dialog img{width:100%;border-radius:14px;display:block}
 .opt{display:block;width:100%;text-align:start;box-shadow:inset 0 0 0 1px var(--line);margin-top:8px}.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pine);font-weight:700}
-.prose h3{margin-top:26px}.prose p,.prose li{margin-top:8px}.prose ul{margin:0;padding-inline-start:22px}
+.prose h3{margin-top:26px}.prose p,.prose li{margin-top:8px}.steps{margin:0;padding-inline-start:24px}.steps li{margin-top:8px}
+.prose ul{margin:0;padding-inline-start:22px}
 .post{padding:14px 0;border-top:1px solid var(--line)}.post p{white-space:pre-wrap;margin:3px 0 4px}
 .cheer{padding:4px 14px;min-height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--soft);font-size:15px}
 .reacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.reacts.all{display:grid;grid-template-columns:repeat(3,1fr)}.reacts .cheer{display:inline-flex;align-items:center;justify-content:center;gap:6px}.em{font-size:20px;line-height:1}.reacts.all .cheer{flex-direction:column;gap:4px;padding:8px 4px;border-radius:14px}
@@ -169,6 +170,7 @@ dialog img{width:100%;border-radius:14px;display:block}
   <div id="agreeb"><p class="small">이름(별명)과 읽은 날짜, 나눈 글이 운영자에게 저장되고 함께 읽는 분들에게 보입니다. 신앙을 드러낼 수 있는 민감한 정보입니다. 동의하지 않아도 혼자 읽기는 그대로 쓰실 수 있고, 동의한 뒤에도 "내 기록"에서 언제든 나갈 수 있습니다.</p>
    <label class="chk"><input type="checkbox" id="agree"><span>신앙을 드러낼 수 있는 나의 읽기 기록과 이름(별명), 나눈 글을 위와 같이 저장하고 보여 주는 데 명시적으로 동의합니다.</span></label>
    <label class="chk"><input type="checkbox" id="age"><span>만 16세 이상입니다. 16세 미만이라면 부모님이나 보호자가 이 화면을 함께 보고 동의했습니다.</span></label><a class="quiet" href="#privacy" style="display:inline-block;padding-block:10px">개인정보 안내 자세히 보기</a></div>
+  <p class="small" id="already">이미 다른 기기에서 참여하셨다면 여기서 새로 참여하지 마세요. 참여한 기기의 "내 기록"에서 "내 기기 연결 링크 복사"를 누르고, 그 링크를 이 기기에서 열어 주세요.</p>
   <div class="row"><button class="main" id="joinb">참여하기</button><button class="line" id="joinx" hidden>그만두기</button></div>
  </div>
 </section>
@@ -179,7 +181,10 @@ dialog img{width:100%;border-radius:14px;display:block}
  <div class="field stack"><h3>하이라이트한 말씀</h3><div id="hls"></div></div>
  <div class="field stack"><h3>한꺼번에 체크하기</h3><p class="small">종이 읽기표로 먼저 읽으셨다면 여기까지 읽은 것으로 표시할 수 있습니다.</p>
   <div class="row"><div><label for="upto">몇 일차까지</label><input id="upto" type="number" inputmode="numeric" min="1" max="300"></div><button class="line" id="bulk" style="align-self:end">완료로 표시</button></div></div>
- <div id="linkbox" class="field stack" hidden><h3>다른 기기에서도 쓰기</h3><p class="small">휴대폰, 태블릿, 컴퓨터에서 같은 기록을 쓰실 수 있습니다. 아래 링크를 복사해 다른 기기에서 여세요. 한 번 연결하면 읽은 기록과 이름, 선수가 저절로 맞춰집니다. 이 링크를 가진 사람은 내 이름으로 기록할 수 있으니 본인에게만 보내세요.</p><button class="line" id="mylink">내 기기 연결 링크 복사</button></div>
+ <div id="linkbox" class="field stack" hidden><h3>다른 기기에서도 쓰기</h3><p>휴대폰, 태블릿, 컴퓨터에서 같은 기록을 쓰실 수 있습니다.</p>
+  <p><b>연결하는 방법 (기기마다 한 번)</b></p>
+  <ol class="steps"><li>이미 참여한 이 기기에서 아래 "내 기기 연결 링크 복사"를 누릅니다.</li><li>그 링크를 카카오톡 "나와의 채팅" 등으로 본인에게 보냅니다.</li><li>다른 기기에서 링크를 열고 "연결하기"를 누릅니다.</li></ol>
+  <button class="line" id="mylink">내 기기 연결 링크 복사</button><p class="small">연결한 뒤에는 앱을 열 때마다 읽은 기록과 이름, 선수가 저절로 맞춰집니다. 이 링크를 가진 사람은 내 이름으로 기록할 수 있으니 단톡방에는 올리지 마세요.</p></div>
  <div class="field stack"><h3>기록 보관하고 옮기기</h3><p class="small">함께 읽기에 참여하지 않으셨거나 하이라이트까지 옮기실 때 씁니다. 기록은 이 기기의 브라우저에 저장되어 방문 기록을 지우면 사라질 수 있으니 가끔 옮기기 글을 복사해 두세요. 이 글로도 내 이름을 쓸 수 있으니 다른 분께는 보내지 마세요.</p>
   <button class="line" id="exp">옮기기 글 복사</button>
   <div><label for="imp">받은 옮기기 글 붙여 넣기</label><textarea id="imp" autocomplete="off"></textarea></div><button class="line" id="impb">기록 불러오기</button></div>
@@ -493,7 +498,7 @@ $('play').onclick = () => { if (clock) { clock = null; $('clock').textContent = 
 new ResizeObserver(() => { if (LN.length && !clock) place(gnow()); }).observe($('lanes'));
 const drawGroup = () => {
   const me = st.me, in_ = me && !editing; $('join').hidden = in_; $('group').hidden = (LIVE && !me) || editing; $('sample').hidden = LIVE; $('tojoin').hidden = !!me; $('edit').hidden = !me;
-  $('joint').textContent = editing ? '내 선수와 이름 설정' : '함께 달릴 준비하기'; $('joinb').textContent = editing ? '저장하기' : '참여하기'; $('joinx').hidden = !editing; $('agreeb').hidden = editing; $('roomb').hidden = editing || !LIVE || !!room;
+  $('joint').textContent = editing ? '내 선수와 이름 설정' : '함께 달릴 준비하기'; $('joinb').textContent = editing ? '저장하기' : '참여하기'; $('joinx').hidden = !editing; $('agreeb').hidden = $('already').hidden = editing; $('roomb').hidden = editing || !LIVE || !!room;
   if ($('group').hidden) return;
   if (LIVE && !G) { $('key').textContent = err || '불러오는 중입니다.'; return; }
   if (!LIVE) { G ||= demo(); G.members = G.members.filter(m => !m.me); if (me) G.members.push({ id: 'me', me: true, name: me.name, hide: me.hide, av: st.av, log: DATES.map((_, i) => b36(i < DEMO ? DI[i] : 0)).join(''), pats: 0 }); }

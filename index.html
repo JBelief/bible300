@@ -184,8 +184,8 @@ dialog img{width:100%;border-radius:14px;display:block}
  <div id="linkbox" class="field stack" hidden><h3>다른 기기에서도 쓰기</h3><p>휴대폰, 태블릿, 컴퓨터에서 같은 기록을 쓰실 수 있습니다.</p>
   <p><b>연결하는 방법 (기기마다 한 번)</b></p>
   <ol class="steps"><li>이미 참여한 이 기기에서 아래 "내 기기 연결 링크 복사"를 누릅니다.</li><li>그 링크를 카카오톡 "나와의 채팅" 등으로 본인에게 보냅니다.</li><li>다른 기기에서 링크를 열고 "연결하기"를 누릅니다.</li></ol>
-  <button class="line" id="mylink">내 기기 연결 링크 복사</button><p class="small">연결한 뒤에는 앱을 열 때마다 읽은 기록과 이름, 선수가 저절로 맞춰집니다. 이 링크를 가진 사람은 내 이름으로 기록할 수 있으니 단톡방에는 올리지 마세요.</p></div>
- <div class="field stack"><h3>기록 보관하고 옮기기</h3><p class="small">함께 읽기에 참여하지 않으셨거나 하이라이트까지 옮기실 때 씁니다. 기록은 이 기기의 브라우저에 저장되어 방문 기록을 지우면 사라질 수 있으니 가끔 옮기기 글을 복사해 두세요. 이 글로도 내 이름을 쓸 수 있으니 다른 분께는 보내지 마세요.</p>
+  <button class="line" id="mylink">내 기기 연결 링크 복사</button><p class="small">연결한 뒤에는 앱을 열 때마다 읽은 기록과 이름, 선수가 저절로 맞춰집니다. 하이라이트는 기기마다 따로 남습니다. 링크를 보관해 두시면 휴대폰을 바꾸거나 방문 기록이 지워져도 읽은 기록을 되찾을 수 있습니다. 이 링크를 가진 사람은 내 이름으로 기록할 수 있으니 단톡방에는 올리지 마세요.</p></div>
+ <div id="soloBox" class="field stack"><h3>기록 보관하고 옮기기</h3><p class="small">함께 읽기에 참여하지 않고 혼자 읽으실 때 씁니다. 기록은 이 기기의 브라우저에 저장되어 방문 기록을 지우면 사라질 수 있으니 가끔 옮기기 글을 복사해 두세요.</p>
   <button class="line" id="exp">옮기기 글 복사</button>
   <div><label for="imp">받은 옮기기 글 붙여 넣기</label><textarea id="imp" autocomplete="off"></textarea></div><button class="line" id="impb">기록 불러오기</button></div>
  <div id="leavebox" class="field stack" hidden><h3>함께 읽기에서 나가기</h3><p class="small">이름, 읽은 기록, 나눈 글, 주고받은 다독임이 저장소에서 바로 지워집니다. 이 휴대폰의 기록은 남습니다.</p><button class="line" id="leave">나가기</button></div>
@@ -424,7 +424,7 @@ const drawMe = () => {
   const n = total(st.done), d = due(); $('mine').textContent = `${n} / 300일`;
   const ch = DATES.reduce((a, _, i) => a + (has(i + 1) ? chapters(i + 1).length : 0), 0);
   $('pace').textContent = `성경 1,189장 가운데 ${ch.toLocaleString('ko')}장을 읽었습니다. ` + (!d ? '통독은 1월 1일에 시작합니다.' : n >= d ? '일정에 맞게 걷고 있습니다.' : `오늘 일정까지 ${d - n}일 분량이 남아 있습니다.`);
-  $('linkbox').hidden = !LIVE || !st.me; $('leavebox').hidden = !st.me;
+  $('soloBox').hidden = !($('linkbox').hidden = !LIVE || !st.me); $('leavebox').hidden = !st.me;
 };
 /* 함께 */
 let G = null, busy = false, err = '';

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>300일 성경통독</title>
+<meta name="claude:search" content="A Korean 300-day read-through-the-Bible app for a church group, January 1 to December 16, 2027 with Sundays off. Readers see today's chapters, read them in five Korean, English or Dutch versions, highlight verses or turn them into pictures, tick the day off and share it to a group chat. Each reader is a small stick-figure runner on a track; tired runners can be sent encouragement. Also known as a Bible reading plan or tracker.">
+<meta name="theme-color" content="#f6b48c">
+<style>
+/* 글꼴: Gowun Batang (SIL Open Font License 1.1) */
+@font-face{font-family:GB;font-weight:400;font-display:swap;src:url(GowunBatang-Regular.woff2) format("woff2")}
+@font-face{font-family:GB;font-weight:700;font-display:swap;src:url(GowunBatang-Bold.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#13211d);--ink:light-dark(#1d2b26,#eef3ea);--soft:light-dark(#5b6963,#a9b8b0);--line:light-dark(#dfe6e0,#2c3f38);--field:light-dark(#eef4ee,#1b2e28);--pine:light-dark(#1f5442,#8fd0b0);--on:light-dark(#fff,#0f1f19);--sun:light-dark(#c8432b,#ff9d7c);
+--sky1:light-dark(#f08f73,#1b2550);--sky2:light-dark(#ffdcae,#a8586a);--orb:light-dark(#fff3cf,#ffe3b3);--h1:light-dark(#d99a86,#5a4566);--h2:light-dark(#8fa588,#30485a);--h3:light-dark(#4f8468,#1f4844);--h4:light-dark(#2c664f,#163a33);--road:light-dark(#f3dcb4,#46655a);--stone:light-dark(#c4a478,#7d9a8b);--lit:light-dark(#d9482c,#ffd27a);--track:light-dark(#e8a58a,#6d3d33);--chalk:light-dark(#fff5ea,#b98a7c);--fig:light-dark(#2b1712,#fff1e6);
+--m0:light-dark(#ffe27a,#7d6512);--m1:light-dark(#bfe8c4,#2e6440);--m2:light-dark(#bfe0f7,#285474);--m3:light-dark(#f9c9d6,#7a3348)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 GB,"Apple SD Gothic Neo","Noto Sans KR",serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:25px;line-height:1.25}h3{font-size:19px;line-height:1.35}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:8px 14px;border-radius:12px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,textarea{width:100%;border:1px solid var(--soft);border-radius:12px;background:var(--bg);padding:11px 13px;min-height:46px}
+textarea{min-height:92px;resize:vertical;display:block}
+label{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
+[hidden]{display:none!important}
+.main{background:var(--pine);color:var(--on);font-weight:700;padding:12px 20px;width:100%}
+.line{box-shadow:inset 0 0 0 1.5px var(--pine);color:var(--pine);font-weight:700;padding:12px 18px;width:100%}
+.quiet{color:var(--pine);text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
+.small{font-size:15px;color:var(--soft)}
+main>section{max-width:1080px;margin:auto}
+.pad{padding:26px max(18px,4vw)}
+.stack>*+*{margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.field{background:var(--field);border-radius:18px;padding:20px}
+/* 길 */
+#hero{position:relative;overflow:hidden;max-width:none;background:var(--sky2)}
+#hero svg{display:block;width:100%;height:max(clamp(300px,46vh,430px),28vw)}
+#hero header{position:absolute;inset:0 0 auto;padding:20px max(18px,4vw);color:light-dark(#3b1712,#fff);max-width:1080px;margin:auto}
+#hero h1{font-size:clamp(30px,8vw,46px);line-height:1.1}
+#hero header p{font-size:17px;margin-top:6px}
+#today{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){#today{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}}
+#pass{font-size:clamp(27px,7vw,36px);line-height:1.25;font-weight:700}
+.nav{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:16px}
+.nav button{color:var(--pine);font-weight:700;padding-inline:4px}
+/* 읽기표 */
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:56px;font-weight:700;font-size:19px;list-style:none}
+summary::-webkit-details-marker{display:none}summary span{font-weight:400;font-size:15px;color:var(--soft)}
+.days{padding-bottom:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));column-gap:28px}
+.day{display:flex;align-items:center;gap:8px}
+.day .go{flex:1;text-align:start;display:flex;gap:12px;align-items:baseline;padding-inline:0}
+.day .go i{font-style:normal;font-size:15px;color:var(--soft);flex:0 0 5.6em}
+.day.now .go{color:var(--sun);font-weight:700}.day.now .go i{color:inherit}
+.tick{width:44px;flex:none;padding:0;display:grid;place-items:center}
+.tick::before{content:"";width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);background:center/16px no-repeat}
+.tick[aria-pressed=true]::before{box-shadow:none;background-color:var(--pine);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.3 3.3L13 4.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* 함께 */
+#cols{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){#cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}}
+.big{font-size:40px;line-height:1.1;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.seg button{box-shadow:inset 0 0 0 1px var(--soft);border-radius:22px;padding:6px 16px}
+.seg [aria-pressed=true]{background:var(--pine);color:var(--on);box-shadow:none;font-weight:700}
+#track{background:var(--track);border-radius:18px;overflow:hidden;position:relative;padding:34px 0 10px}
+.lane{display:block;position:relative;width:100%;height:78px;padding:0;border-radius:0;border-top:2px solid var(--chalk);color:var(--fig);text-align:start}
+.lane:last-child{border-bottom:2px solid var(--chalk)}
+.lane:focus-visible{outline-offset:-3px}
+.run{position:absolute;left:0;bottom:1px;width:58px;height:60px;overflow:visible;will-change:transform}
+.lane .nm{position:absolute;top:1px;left:0;font-size:14px;line-height:1.3;white-space:nowrap;font-weight:700;will-change:transform}
+#goal,#flag{position:absolute;top:0;bottom:0;pointer-events:none}
+#goal{right:0;width:14px;background:conic-gradient(var(--fig) 25%,var(--chalk) 0 50%,var(--fig) 0 75%,var(--chalk) 0) 0 0/14px 14px}
+#flag{left:0;border-left:2px dashed var(--fig);z-index:1}#flag span,#goal span{position:absolute;top:5px;font-size:14px;color:var(--fig);white-space:nowrap}#goal span{right:18px}
+#scroll{overflow-x:auto;border-radius:18px;background:linear-gradient(var(--sky1),var(--sky2) 130px);overscroll-behavior-x:contain}
+#world{position:relative;height:372px;overflow:hidden}#world>*{position:absolute}
+.hill{inset:62px 0 auto;height:80px;background:var(--h2);-webkit-mask:var(--w) 0 0/560px 80px repeat-x;mask:var(--w) 0 0/560px 80px repeat-x;--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 80' preserveAspectRatio='none'%3E%3Cpath d='M0 80V44C90 10 150 60 250 36S420 4 560 44V80z'/%3E%3C/svg%3E")}
+.hill+.hill{top:88px;height:60px;background:var(--h3);-webkit-mask-size:410px 60px;mask-size:410px 60px}
+#ground{inset:138px 0 0;background:var(--h4)}#asphalt{inset:150px 0 44px;background:var(--track);border-block:3px solid var(--chalk)}
+.mk{top:150px;bottom:44px;width:0;border-left:1.5px dashed var(--chalk)}.mk span{position:absolute;top:calc(100% + 5px);left:0;transform:translateX(-50%);font-size:13px;line-height:1.25;color:#fff;white-space:nowrap;text-align:center}
+.sign{top:104px;transform:translateX(-50%);background:var(--bg);color:var(--ink);font-size:13px;line-height:1.3;padding:3px 8px;border-radius:6px;white-space:nowrap}.sign::after{content:"";position:absolute;top:100%;left:50%;height:20px;border-left:3px solid var(--bg)}
+.gate{top:88px;bottom:44px;width:12px;background:conic-gradient(#222 25%,#fff 0 50%,#222 0 75%,#fff 0) 0 0/12px 12px}.gate b{position:absolute;top:-2px;left:50%;transform:translate(-50%,-100%);background:var(--lit);color:light-dark(#fff,#2b1712);padding:3px 12px;border-radius:8px;white-space:nowrap}
+.rn{left:0;top:0;width:58px;height:78px;padding:0;color:var(--fig);border-radius:8px;will-change:transform}.rn .run{position:absolute;left:0;bottom:0}.rn .nm{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:13px;line-height:1.25;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--chalk) 78%,transparent);padding:0 5px;border-radius:6px}
+.rn.me .nm{background:var(--lit);color:light-dark(#fff,#2b1712)}
+.fig{overflow:visible}.fig path,.fig line{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{width:52px;height:52px;padding:0;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
+.pick button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--pine)}.pick i{width:28px;height:28px;border-radius:50%}
+#me1{display:flex;gap:18px;align-items:center}#me1 svg{width:92px;height:96px;flex:none;background:var(--track);border-radius:16px}
+.care{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.care p{flex:1}.care svg{width:52px;height:54px;flex:none;color:var(--ink)}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:12px;min-height:46px;padding:8px 10px;width:100%}
+.chk{display:flex;gap:12px;align-items:flex-start;color:var(--ink);font-size:16px}.chk input{width:24px;min-height:24px;flex:none;margin:2px 0 0;accent-color:var(--pine)}
+dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 28px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#0009}
+dialog img{width:100%;border-radius:14px;display:block}
+.opt{display:block;width:100%;text-align:start;box-shadow:inset 0 0 0 1px var(--line);margin-top:8px}.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pine);font-weight:700}
+.prose h3{margin-top:26px}.prose p,.prose li{margin-top:8px}.prose ul{margin:0;padding-inline-start:22px}
+.post{padding:14px 0;border-top:1px solid var(--line)}.post p{white-space:pre-wrap;margin:3px 0 4px}
+.cheer{padding:4px 14px;min-height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--soft);font-size:15px}
+.cheer[aria-pressed=true]{background:var(--pine);color:var(--on);box-shadow:none}
+/* 본문 */
+#read{max-width:700px;margin:auto}
+#bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:6px max(8px,2vw);z-index:2}
+#bar button{padding-inline:9px;flex:none}#bar select{flex:0 1 230px;border:0;font-weight:700;padding-inline:4px}#bar .sp{flex:1}
+#text{font-size:calc(19px*var(--fs,1));line-height:1.85}
+#text h2{margin:38px 0 14px;font-size:1.35em}#text p{margin:0 0 .45em}
+#text sup{font-size:.62em;color:var(--sun);margin-inline-end:.45em;line-height:0}
+#text p[data-v]{cursor:pointer;border-radius:6px;padding:2px 6px;margin-inline:-6px}
+#text p.sel{outline:2px dashed var(--sun)}.hl0{background:var(--m0)}.hl1{background:var(--m1)}.hl2{background:var(--m2)}.hl3{background:var(--m3)}
+.ext{font-size:15px;color:var(--soft);margin:-8px 0 14px!important}.ext a{color:var(--pine);padding-block:10px}
+#pickbar{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 24px #0003;padding:12px max(16px,calc(50vw - 340px)) calc(12px + env(safe-area-inset-bottom,0px))}
+#pickbar .cs{display:flex;gap:8px;align-items:center;margin:8px 0}#pickbar .cs button{width:44px;height:44px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px var(--soft)}#pickbar .cs button:last-child{width:auto;border-radius:22px;padding:0 14px}
+#pickbar .row>*{flex:1 1 90px;padding-inline:8px}
+#tabs{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs a{flex:0 1 180px;text-align:center;padding:17px 4px;color:var(--soft);text-decoration:none;font-size:17px;border-top:3px solid transparent}
+#tabs a[aria-current]{color:var(--pine);font-weight:700;border-color:var(--pine)}
+#toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:14px;z-index:5;display:flex;align-items:center;gap:8px}
+#toast button{white-space:nowrap;flex:none;text-decoration:underline;font-weight:700}
+</style></head><body>
+<main>
+<section id="hero" data-v="today"><svg id="road" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="해 뜨는 언덕까지 이어지는 300개의 디딤돌"></svg>
+<header><h1>300일 성경통독</h1><p id="sub"></p></header></section>
+
+<section data-v="today" class="pad" id="today">
+ <div class="stack">
+  <div class="nav"><button id="prev">이전</button><span id="when"></span><button id="next">다음</button></div>
+  <p id="rest" class="field" hidden></p>
+  <p id="pass"></p>
+  <p id="est" class="small"></p>
+  <button class="line" id="open">본문 읽기</button>
+  <button class="main" id="done">읽기 완료</button>
+  <button class="quiet" id="late" hidden></button>
+  <div id="gotpats" class="field stack" hidden></div>
+ </div>
+ <div class="stack" id="after">
+  <h2>단톡방에 완료 남기기</h2>
+  <div><label for="note">은혜받은 한 구절이나 한마디 (안 적어도 됩니다)</label><textarea id="note" maxlength="500"></textarea></div>
+  <p class="field" id="msg" style="white-space:pre-wrap"></p>
+  <div class="row"><button class="main" id="send">단톡방에 보내기</button><button class="line" id="copy">메시지 복사</button></div>
+  <button class="line" id="postit">함께 화면에도 나누기</button>
+ </div>
+</section>
+
+<section data-v="plan" class="pad stack" hidden><h2>읽기표</h2><p class="small">창세기부터 요한계시록까지 성경 순서대로, 하루 분량이 비슷하도록 나눴습니다. 주일은 쉽니다.</p><div id="months"></div></section>
+
+<section data-v="together" class="pad" hidden>
+ <div id="group" class="stack">
+  <p id="sample" class="field" hidden>아래 선수와 글은 3월 11일까지 달린 모습을 보여 드리는 예시입니다. 저장소를 연결하면 실제 참여자로 바뀝니다. <button class="quiet" id="tojoin">내 선수 만들어 보기</button></p>
+  <h2>결승선까지 함께</h2>
+  <p id="key"></p>
+  <div class="seg" id="view"><button data-w="road">달리는 길</button><button data-w="all">전체 진행도</button></div>
+  <div class="seg" id="range"></div>
+  <div class="seg" id="step"><button id="rp" aria-label="앞 기간">이전</button><b id="rl"></b><button id="rn" aria-label="다음 기간">다음</button><button id="find">내 위치로</button><button id="play">움직임 보기</button><span id="clock" class="small"></span></div>
+  <div id="scroll" tabindex="0" aria-label="달리는 길"><div id="world"></div></div>
+  <div id="track"><div id="flag"><span></span></div><div id="goal"><span>결승선</span></div><div id="lanes"></div></div>
+  <p class="small">순위는 매기지 않습니다. 선수를 누르면 누구인지 보고 다독일 수 있습니다.</p>
+  <div id="cols" style="margin-top:34px">
+   <div class="stack"><h2>다독임이 필요한 분</h2><div id="care"></div><div class="row"><button class="line" id="refresh">새로고침</button><button class="line" id="edit" hidden>내 선수와 이름 설정</button></div></div>
+   <div class="stack"><h2>나눔과 응원</h2>
+    <div><label for="say">나누고 싶은 말씀이나 응원 한마디</label><textarea id="say" maxlength="500"></textarea></div>
+    <button class="main" id="sayb">나누기</button><div id="posts"></div></div>
+  </div>
+ </div>
+ <div id="join" class="stack" style="max-width:560px;margin-top:44px">
+  <h2 id="joint">함께 달릴 준비하기</h2>
+  <div id="me1"><svg class="fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><p>이름이나 별명을 적고 나의 선수를 골라 주세요. 하루를 읽을 때마다 결승선 쪽으로 달려갑니다.</p></div>
+  <div><label for="name">이름 또는 별명</label><input id="name" maxlength="20" autocomplete="nickname"></div>
+  <div><label>옷 색깔</label><div class="pick" id="pc"></div></div>
+  <div><label>꾸미기</label><div class="pick" id="pa"></div></div>
+  <div><label for="hide">다른 분들에게 내 이름을</label><select id="hide"><option value="">보이기</option><option value="1">숨기기 (이름 없는 선수로 보입니다)</option></select></div>
+  <div id="roomb"><label for="room">참여 코드 (운영자가 알려 드립니다)</label><input id="room" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+  <div id="agreeb"><label class="chk"><input type="checkbox" id="agree"><span>내 이름(별명)과 읽은 기록이 운영자에게 저장되고 함께 읽는 분들에게 보이는 데 동의합니다. 성경 읽기 기록은 나의 신앙을 드러낼 수 있는 정보임을 알고 있습니다. 만 16세 미만은 보호자가 동의해 주세요.</span></label><a class="quiet" href="#privacy" style="display:inline-block;padding-block:10px">개인정보 안내 자세히 보기</a></div>
+  <div class="row"><button class="main" id="joinb">참여하기</button><button class="line" id="joinx" hidden>그만두기</button></div>
+ </div>
+</section>
+
+<section data-v="me" class="pad stack" hidden style="max-width:640px">
+ <h2>내 기록</h2>
+ <p><span class="big" id="mine"></span></p><p id="pace"></p>
+ <div class="field stack"><h3>하이라이트한 말씀</h3><div id="hls"></div></div>
+ <div class="field stack"><h3>한꺼번에 체크하기</h3><p class="small">종이 읽기표로 먼저 읽으셨다면 여기까지 읽은 것으로 표시할 수 있습니다.</p>
+  <div class="row"><div><label for="upto">몇 일차까지</label><input id="upto" type="number" inputmode="numeric" min="1" max="300"></div><button class="line" id="bulk" style="align-self:end">완료로 표시</button></div></div>
+ <div class="field stack"><h3>다른 휴대폰으로 옮기기</h3><p class="small">기록은 이 휴대폰의 브라우저에 저장됩니다. 방문 기록을 지우면 함께 사라질 수 있으니 가끔 옮기기 글을 복사해 두세요. 이 글로 내 이름을 쓸 수 있으니 다른 분께는 보내지 마세요.</p>
+  <button class="line" id="exp">옮기기 글 복사</button>
+  <div><label for="imp">받은 옮기기 글 붙여 넣기</label><textarea id="imp" autocomplete="off"></textarea></div><button class="line" id="impb">기록 불러오기</button></div>
+ <div id="leavebox" class="field stack" hidden><h3>함께 읽기에서 나가기</h3><p class="small">이름, 읽은 기록, 나눈 글, 주고받은 다독임이 저장소에서 바로 지워집니다. 이 휴대폰의 기록은 남습니다.</p><button class="line" id="leave">나가기</button></div>
+ <p><a class="quiet" href="#privacy">개인정보 안내</a></p>
+ <p class="small">성경 본문: 성경전서 개역한글판(1961, 대한성서공회), Berean Standard Bible, Bible in Basic English, OpenVertaling과 OpenWoord(openvertaling.nl). 말씀 그림의 배경: 메트로폴리탄 미술관이 공개한 풍경화(CC0).</p>
+</section>
+
+<section data-v="privacy" class="pad prose" hidden style="max-width:700px">
+ <h2>개인정보 안내</h2>
+ <p>이 앱은 혼자 읽을 때는 아무 정보도 밖으로 보내지 않습니다. 함께 읽기에 참여하실 때만 아래 정보를 저장합니다.</p>
+ <h3>내 휴대폰에만 남는 것</h3>
+ <p>읽은 날, 하이라이트, 글자 크기와 번역본 설정은 이 휴대폰의 브라우저에 저장됩니다. 말씀 그림도 휴대폰 안에서 만듭니다.</p>
+ <h3>함께 읽기에 참여하면 저장되는 것</h3>
+ <ul><li>이름 또는 별명, 이름 공개 여부, 고른 선수 모양</li><li>몇 일차를 어느 날짜에 완료로 표시했는지</li><li>나눔 글, 응원, 다독임 메시지와 보낸 시각</li><li>동의한 시각, 기기를 구분하는 무작위 번호</li></ul>
+ <p>전화번호, 이메일, 주소, 위치는 묻지도 저장하지도 않습니다.</p>
+ <h3>왜 저장하나요</h3>
+ <p>모두가 빠짐없이 통독을 마치도록 서로의 진도를 보고 응원하기 위해서입니다. 광고나 다른 목적으로 쓰지 않습니다. 성경 읽기 기록은 신앙을 드러낼 수 있는 민감한 정보라서, 참여하시기 전에 따로 동의를 받습니다.</p>
+ <h3>누가 볼 수 있나요</h3>
+ <ul><li>함께 읽는 분: 선수의 진도와 나눔 글을 봅니다. 이름을 숨기면 이름 없는 선수로 보입니다. 다만 참여자가 적으면 누구인지 짐작될 수 있습니다.</li><li>운영자: 스프레드시트에서 모든 기록과 이름을 봅니다. 이름을 숨겨도 운영자에게는 보이니, 원하지 않으시면 별명을 쓰세요.</li><li>받은 다독임 메시지는 앱에서 받은 분에게만 보입니다. 운영자는 시트에서 볼 수 있습니다.</li></ul>
+ <h3>어디에 저장되나요</h3>
+ <p>운영자의 Google 스프레드시트에 저장되며, Google의 서버는 유럽 밖에 있을 수 있습니다. 앱 화면은 GitHub에서 열리고, GitHub와 Google은 서비스 운영을 위해 접속 IP 주소를 기록할 수 있습니다.</p>
+ <h3>언제 지워지나요</h3>
+ <p>통독이 끝난 뒤 2028년 1월 31일에 모두 지웁니다. 그 전에도 "내 기록"의 "함께 읽기에서 나가기"를 누르면 이름, 읽은 기록, 나눔 글, 다독임이 바로 지워집니다. 다만 스프레드시트의 이전 버전 기록에는 한동안 남을 수 있습니다.</p>
+ <h3>내가 할 수 있는 일</h3>
+ <p>내 정보를 보고, 고치고, 지우고, 동의를 거둘 수 있습니다. 앱에서 직접 하시거나 운영자에게 말씀해 주세요. 네덜란드 개인정보 감독기관(Autoriteit Persoonsgegevens)에 불만을 낼 수도 있습니다.</p>
+ <h3>운영자</h3><p id="operator"></p>
+</section>
+
+<section data-v="read" id="read" hidden>
+ <div id="bar"><button id="back">닫기</button><select id="ver" aria-label="번역본"></select><span class="sp"></span><button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button></div>
+ <div class="pad"><p id="rh" class="small"></p><div id="text" aria-live="polite"></div><p style="margin-top:32px"><button class="main" id="rdone">읽기 완료</button></p></div>
+</section>
+</main>
+<nav id="tabs"><a href="#today">오늘</a><a href="#plan">읽기표</a><a href="#together">함께</a><a href="#me">내 기록</a></nav>
+<div id="pickbar" hidden><b id="pref"></b><div class="cs" id="cs"></div><div class="row"><button class="line" id="vimg">이미지로</button><button class="line" id="vshare">공유</button><button class="line" id="vcopy">복사</button><button class="line" id="vpost">함께에 나누기</button><button class="quiet" id="vx">닫기</button></div></div>
+<dialog id="card" aria-label="말씀 이미지"><div class="stack"><img id="cimg" alt=""><p class="small">저장 버튼이 동작하지 않으면 그림을 길게 눌러 저장해 주세요. 컴퓨터에서는 오른쪽 버튼을 누르면 됩니다.</p><div class="row"><button class="line" id="cbg">다른 배경</button><button class="main" id="csave">저장하거나 공유하기</button></div><button class="quiet" id="cx">닫기</button></div></dialog>
+<dialog id="scene" aria-label="다독이는 장면"><div class="stack"><svg id="sc" class="fig" viewBox="46 14 150 74" style="width:100%;border-radius:14px;overflow:hidden" aria-hidden="true"></svg><p id="ss" style="font-weight:700"></p><p id="sm"></p><button class="main" id="sx">닫기</button></div></dialog>
+<dialog id="who" aria-label="선수"><div class="stack"><div class="care" style="border:0"><svg class="fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><p><b id="wn"></b><br><span id="ws" class="small"></span></p></div><div id="wc"><h3>다독이는 한마디</h3><div id="wo"></div><div style="margin-top:12px"><label for="wt">직접 적기</label><textarea id="wt" maxlength="200"></textarea></div><div class="row" style="margin-top:12px"><button class="main" id="wsend">앱으로 보내기</button><button class="line" id="wshare">개인 톡으로 보내기</button></div><p class="small" style="margin-top:8px">앱을 한동안 열지 않은 분께는 개인 톡이 더 잘 닿습니다.</p></div><button class="quiet" id="wx">닫기</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* 저장소를 연결하려면 Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)를 여기에 넣습니다. */
+const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
+/* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
+const APP_URL = "https://jbelief.github.io/bible300/";
+/* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
+const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
+const PLAN = {
+"starts":[0,4,9,14,18,21,24,27,30,32,36,40,43,46,50,54,58,61,64,68,72,76,79,83,86,90,95,98,102,104,108,112,115,117,120,123,125,128,131,134,137,140,143,147,149,153,155,157,160,164,167,171,175,179,181,184,187,192,195,198,202,207,210,213,216,218,220,224,227,230,232,236,239,243,246,249,251,253,256,260,263,267,270,275,279,282,285,288,291,293,296,298,300,303,306,309,311,313,316,318,321,323,327,330,332,335,338,341,344,348,351,355,360,364,367,372,375,379,384,387,391,395,397,400,403,407,410,413,417,420,423,426,431,436,442,448,455,462,467,472,478,489,498,507,514,521,529,540,547,555,562,570,581,585,596,600,616,628,634,639,644,649,654,659,665,671,679,683,687,692,698,704,708,712,716,720,723,727,731,736,741,745,748,751,754,758,762,766,769,773,776,778,781,785,789,793,795,797,802,807,812,816,819,822,825,829,833,835,838,841,844,847,850,852,854,856,859,862,869,876,879,884,889,895,900,906,911,919,925,929,934,937,940,943,947,950,953,955,958,962,965,967,970,973,975,978,980,982,984,986,989,992,995,997,1000,1002,1004,1007,1009,1012,1015,1018,1022,1025,1028,1031,1034,1037,1040,1043,1046,1050,1054,1058,1062,1067,1071,1075,1078,1083,1088,1092,1097,1103,1107,1111,1119,1125,1132,1139,1143,1146,1151,1156,1159,1164,1169,1175,1180,1185],
+"cnt":[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22],
+"ko":["창세기","출애굽기","레위기","민수기","신명기","여호수아","사사기","룻기","사무엘상","사무엘하","열왕기상","열왕기하","역대상","역대하","에스라","느헤미야","에스더","욥기","시편","잠언","전도서","아가","이사야","예레미야","예레미야애가","에스겔","다니엘","호세아","요엘","아모스","오바댜","요나","미가","나훔","하박국","스바냐","학개","스가랴","말라기","마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","고린도후서","갈라디아서","에베소서","빌립보서","골로새서","데살로니가전서","데살로니가후서","디모데전서","디모데후서","디도서","빌레몬서","히브리서","야고보서","베드로전서","베드로후서","요한일서","요한이서","요한삼서","유다서","요한계시록"],
+"en":["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"],
+"nl":["Genesis","Exodus","Leviticus","Numeri","Deuteronomium","Jozua","Richteren","Ruth","1 Samuel","2 Samuel","1 Koningen","2 Koningen","1 Kronieken","2 Kronieken","Ezra","Nehemia","Esther","Job","Psalmen","Spreuken","Prediker","Hooglied","Jesaja","Jeremia","Klaagliederen","Ezechiël","Daniël","Hosea","Joël","Amos","Obadja","Jona","Micha","Nahum","Habakuk","Zefanja","Haggaï","Zacharia","Maleachi","Mattheüs","Markus","Lukas","Johannes","Handelingen","Romeinen","1 Korintiërs","2 Korintiërs","Galaten","Efeziërs","Filippenzen","Kolossenzen","1 Thessalonicenzen","2 Thessalonicenzen","1 Timotheüs","2 Timotheüs","Titus","Filemon","Hebreeën","Jakobus","1 Petrus","2 Petrus","1 Johannes","2 Johannes","3 Johannes","Judas","Openbaring"],
+"g":[0,3,6,10,14,19,23,26,40,44],
+"len":[5715,5361,5548,5457,5071,6483,6344,5607,5251,6275,6216,7338,5304,6750,5906,6470,4664,6252,6567,6216,5956,5586,6421,5585,6144,5851,5422,5280,6098,6111,6596,6456,4405,6269,5710,5612,5343,4879,5753,5393,6392,5499,5684,4703,5685,5202,5381,5556,6749,4901,5733,5977,5581,5697,5802,5372,6692,6235,6316,6119,6232,6249,6193,5412,5006,5860,6663,5543,5185,4675,5786,5681,5178,5143,4377,6055,5268,6412,6222,5984,5474,6312,6767,6070,7381,6280,6965,6045,6768,4687,4854,6420,6961,6517,6725,4914,5443,5175,5225,6098,5296,6272,6213,5088,4383,5961,4772,6719,6106,5440,6215,6259,5557,5529,5452,5847,5423,5565,5914,5824,5833,4303,5536,6040,5397,4582,5744,5856,5057,6043,6468,6020,5188,6467,5866,6668,5910,5820,5756,6624,5473,5614,5509,5753,5514,5776,6033,5954,5839,6475,6554,5979,6272,5918,7210,5577,6670,6502,5373,6226,5833,6083,5967,6339,5978,6189,4688,5745,5899,6440,6079,5715,5837,5847,5769,5379,5527,5748,5349,5954,5969,5731,6064,5690,6160,6706,5404,5670,6990,6924,5668,5395,6040,6564,5378,6022,5961,7696,6052,6135,6665,6028,6461,6703,6539,6208,4899,5612,5463,5390,5702,5324,4666,5312,4422,6161,5504,6235,6263,4578,5466,5661,4984,5206,6484,6264,7465,6264,4646,6867,5080,5549,6748,6514,5732,6167,6079,5999,6946,6315,5393,5928,6660,5445,6413,5444,6260,5135,5043,5146,6043,6968,4797,5442,4942,5901,7229,5291,5369,5870,5774,7095,6053,6410,5514,5542,5673,5850,5061,5608,6186,6257,6046,5428,5962,5873,5454,6126,5780,5529,5396,6667,7458,5432,5009,7288,5849,6858,6802,5822,5270,5570,6155,3722,6382,6174,5949,5290,6012,5154]
+};
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), N = 300;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/* 날짜 */
+const DATES = [];
+for (let d = new Date(2027, 0, 1); DATES.length < N; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) if (d.getDay()) DATES.push(d);
+const midnight = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+const due = () => { const t = midnight(); return DATES.filter(d => d <= t).length; }; // 오늘까지의 일차 (시작 전 0)
+const isToday = n => n > 0 && +DATES[n - 1] === +midnight();
+const fmt = d => `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+/* 분량 */
+const FLAT = PLAN.cnt.flatMap((c, b) => Array.from({ length: c }, (_, i) => [b, i]));
+const chapters = n => FLAT.slice(PLAN.starts[n - 1], PLAN.starts[n] ?? FLAT.length);
+const label = n => {
+  const m = new Map(); chapters(n).forEach(([b, c]) => m.set(b, [...(m.get(b) || []), c + 1]));
+  return [...m].map(([b, c]) => PLAN.cnt[b] === 1 ? PLAN.ko[b] : `${PLAN.ko[b]} ${c[0]}${c.length > 1 ? '–' + c.at(-1) : ''}${b === 18 ? '편' : '장'}`).join(', ');
+};
+const LABELS = DATES.map((_, i) => label(i + 1));
+/* 기록 */
+const KEY = 'bible300', rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
+/* 기록(log)은 하루에 두 글자씩, 완료로 표시한 날짜를 1월 1일 = 1 로 센 36진수입니다. '00'은 아직 읽지 않은 날입니다. */
+const idx = d => Math.max(1, Math.round((d - DATES[0]) / 864e5) + 1), b36 = n => n.toString(36).padStart(2, '0');
+const parse = (log, since) => Object.assign(Array.from({ length: N }, (_, i) => parseInt(log.substr(i * 2, 2), 36)), { since });
+const flat = log => parse(log).map(x => x ? 1 : 0).join('');
+const guess = done => DATES.map((d, i) => done[i] === '1' ? b36(Math.min(idx(d), idx(midnight()))) : '00').join('');
+const blank = { since: 0, log: '00'.repeat(N), done: '0'.repeat(N), lang: 'ko', fs: 1, hl: {}, av: '00', me: null, dirty: false };
+let st = { ...blank };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && !s.log && /^[01]{300}$/.test(s.done)) s.log = guess(s.done); if (s && /^[0-9a-z]{600}$/.test(s.log)) { st = { ...blank, ...s }; st.done = flat(st.log); } } catch {} };
+load();
+let warned = false;
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { if (!warned) toast('이 브라우저에서는 기록이 저장되지 않습니다. 사생활 보호 모드인지 확인해 주세요.'); warned = true; } };
+const has = n => st.done[n - 1] === '1', total = s => s.split('1').length - 1;
+let cur = 1, tt;
+const toast = (t, act, fn) => {
+  $('toast').textContent = t;
+  if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { $('toast').hidden = true; fn(); }; $('toast').append(b); }
+  $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, act ? 7000 : 4000);
+};
+const setLog = s => { st.log = s; st.done = flat(s); st.dirty = !!st.me; keep(); draw(); if (st.me) sync(); };
+const mark = (n, v) => {
+  const before = st.done; load(); // 다른 탭에서 바뀐 기록을 덮지 않게
+  setLog(st.log.slice(0, n * 2 - 2) + (v ? b36(idx(midnight())) : '00') + st.log.slice(n * 2));
+  if (v && total(before) < N && total(st.done) === N) return toast('성경 1독을 마치셨습니다. 축하합니다!');
+  if (!v) return;
+  const ended = chapters(n).filter(([b, c]) => c === PLAN.cnt[b] - 1).map(([b]) => b)
+    .filter(b => DATES.every((_, i) => has(i + 1) || !chapters(i + 1).some(x => x[0] === b)));
+  toast(ended.length ? `${ended.map(b => PLAN.ko[b]).join(', ')}, 끝까지 다 읽으셨습니다!` : `${n}일차 완료! 수고하셨습니다.`);
+};
+/* 선수. 몸은 선 하나로 그리고 자세만 바꿉니다. */
+const COL = ['#1f6fb2', '#c8332b', '#1e7a4a', '#7a3fa0', '#c46a00', '#0f7f86', '#b32d6b', '#4a4f57'];
+const HAT = ['그대로', '모자', '머리띠', '리본', '안경', '묶은 머리'], HATS = c => ['', `<path d="M-4.9-1.5A5 5 0 0 1 4.9-1.5L9-1" stroke="${c}" stroke-width="2.6"/>`, `<path d="M-4.5-1.6L4.5-1.6M-4.5-1.6l-4-1.5M-4.5-1.6l-4 1.5" stroke="${c}" stroke-width="2"/>`, `<path d="M-1-5l-5-3v6zl5-3v6z" stroke="${c}" stroke-width="1.5" style="fill:${c}"/>`, `<circle cx="2.5" cy="-.5" r="2" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M.5-.5h-5" stroke="${c}" stroke-width="1.4"/>`, `<path d="M-4-2.5q-6 0-6 6M-4.5-1l-2-2.5" stroke="${c}" stroke-width="2.6"/>`];
+const STATE = [['run', '가볍게 달리고 있습니다'], ['jog', '조금 숨이 찹니다'], ['walk', '지쳐서 걷고 있습니다'], ['kneel', '무릎을 꿇고 숨을 고르고 있습니다'], ['crawl', '기어서라도 가고 있습니다'], ['cheer', '결승선에 도착했습니다'], ['stand', '출발을 기다리고 있습니다'], ['faint', '길 위에 쓰러져 있습니다']];
+const level = (b, idle = 0) => b <= 0 ? 0 : b >= 21 || (b >= 7 && idle >= 14) ? 7 : b < 3 ? 1 : b < 7 ? 2 : b < 14 ? 3 : 4; // 21일 넘게 밀리거나 14일 동안 기록이 없으면 쓰러집니다
+const pose = (s, p) => { // 관절 각도: 아래가 0, 앞쪽이 +
+  const S = Math.sin(p), C = Math.cos(p);
+  const gait = (amp, flex, lean, arm, bend, hop) => ({ y: -17.5 + hop * Math.abs(S), lean, L: [[amp * S, amp * S - flex * (1 - Math.cos(p - .9)) / 2 - .12], [-amp * S, -amp * S - flex * (1 + Math.cos(p - .9)) / 2 - .12]], A: [[-arm * S, -arm * S + bend], [arm * S, arm * S + bend]] });
+  return s === 'run' ? gait(.95, 1.5, .22, .95, 1.5, -2.2) : s === 'jog' ? gait(.6, 1, .32, .55, 1.1, -1) : s === 'walk' ? gait(.36, .5, .62, .22, .12, 0)
+    : s === 'kneel' ? { y: -10.5, lean: .62 + .07 * S, L: [[1.45, .05], [.15, -1.5]], A: [[.55, .3], [.15 + .05 * S, .1]] }
+    : s === 'crawl' ? { y: -10.5, lean: 1.5, L: [[.35 * S, -1.45], [-.35 * S, -1.45]], A: [[-.4 * S + .12, -.4 * S + .2], [.4 * S + .12, .4 * S + .2]] }
+    : s === 'faint' ? { y: -3.2, lean: 1.56, L: [[-1.5, -1.45], [-1.62, -1.6]], A: [[-.9, -1.5], [1.2, 1.5]], droop: .05 * S }
+    : s === 'cheer' ? { y: -18 - 4 * Math.max(0, S), lean: 0, L: [[.22, .1], [-.22, -.1]], A: [[2.5 + .2 * C, 2.8], [-2.5 - .2 * C, -2.8]] }
+    : { y: -18, lean: .03 * S, L: [[.12, .06], [-.12, -.06]], A: [[.25, .4], [-.2, -.05]] };
+};
+const figure = (svg, av, state) => {
+  const c = COL[+(av || '7')[0]], hat = av ? HATS(c)[+av[1]] : '';
+  svg.innerHTML = `<ellipse cy="1.5" rx="12" ry="2" fill="#0002"/><path class="b" stroke="var(--fig)" stroke-width="2.7"/><line class="t" stroke="${c}" stroke-width="5"/><path class="f" stroke="var(--fig)" stroke-width="2.7"/><g class="h"><circle r="4.8" fill="${av ? '#ffe3c8' : 'var(--chalk)'}" stroke="var(--fig)" stroke-width="2"/>${hat}</g><g class="s" fill="#3f9fe0"></g>`;
+  const [b, tr, f, hd, sw] = ['.b', '.t', '.f', '.h', '.s'].map(q => svg.querySelector(q)), o = { state, ph: Math.random() * 6 };
+  o.draw = dt => {
+    const s = o.state; o.ph += dt * ({ run: 11, jog: 7.5, walk: 3.2, kneel: 2.2, crawl: 2.6, faint: 1.4, cheer: 8, stand: 1.5 })[s];
+    const q = o.fix || pose(s, o.ph), nx = 13 * Math.sin(q.lean), ny = q.y - 13 * Math.cos(q.lean), limb = (x, y, [a, d], l, m) => { const kx = x + l * Math.sin(a), ky = y + l * Math.cos(a); return `M${x.toFixed(1)} ${y.toFixed(1)}L${kx.toFixed(1)} ${ky.toFixed(1)}L${(kx + m * Math.sin(d)).toFixed(1)} ${(ky + m * Math.cos(d)).toFixed(1)}`; };
+    const al = s === 'crawl' ? 5.8 : 6.5;
+    b.setAttribute('d', limb(0, q.y, q.L[1], 9, 9) + limb(nx, ny + 2, q.A[1], al, al)); f.setAttribute('d', limb(0, q.y, q.L[0], 9, 9) + limb(nx, ny + 2, q.A[0], al, al));
+    tr.setAttribute('x1', 0); tr.setAttribute('y1', q.y); tr.setAttribute('x2', nx); tr.setAttribute('y2', ny + 1);
+    const droop = q.droop ?? ({ walk: .5, kneel: .55, crawl: .2 }[s] || 0); hd.setAttribute('transform', `translate(${nx + 6.5 * Math.sin(q.lean + droop)} ${ny - 6.5 * Math.cos(q.lean + droop)}) rotate(${droop * 50})`);
+    const tired = { jog: 1, walk: 2, kneel: 2 }[s] || 0, k = (o.ph * .16) % 1;
+    sw.innerHTML = Array.from({ length: tired }, (_, i) => { const u = (k + i * .5) % 1; return `<circle cx="${(nx - 6 - 5 * u - i).toFixed(1)}" cy="${(ny - 9 + 9 * u).toFixed(1)}" r="1.5" opacity="${(1 - u).toFixed(2)}"/>`; }).join('');
+  };
+  o.draw(0); return o;
+};
+/* 다독이기 장면: 달려가서, (쓰러졌으면 CPR), 어깨동무로 일으켜 함께 걷습니다. */
+let SC = null;
+const rescue = (from, to, state, words) => {
+  $('sc').innerHTML = '<path d="M0 0h240v96H0z" style="fill:var(--track)"/><path d="M0 74h240" stroke="var(--chalk)" stroke-width="1.5"/><g id="pb"></g><g id="pa2"></g><g id="hs" fill="var(--sun)"></g>';
+  SC = { t: 0, a: figure($('pa2'), from, 'run'), b: figure($('pb'), to, state), state, words }; $('sm').textContent = ''; $('scene').showModal(); if (calm.matches) SC.t = 99; scene(0);
+};
+const scene = dt => {
+  if (!SC) return; const S = SC, faint = S.state === 'faint', t1 = 1.7, t2 = t1 + (faint ? 3.4 : 1.6), t3 = t2 + 1.5, t4 = t3 + 3.6, X = 118; S.t += dt; const t = Math.min(S.t, t4), a = S.a, b = S.b;
+  const cpr = { y: -12, lean: .78 + .13 * Math.sin(t * 13), L: [[.12, -1.5], [.02, -1.5]], A: [[.12, .12], [.2, .16]], droop: .3 }, pat = { ...pose('stand', 0), lean: .25, A: [[1.1 + .25 * Math.sin(t * 9), 1.3], [-.1, 0]] };
+  const w = pose(t > t3 + 1.8 ? 'jog' : 'walk', t * (t > t3 + 1.8 ? 7 : 5)), hug = (q, A) => ({ ...q, lean: .12, droop: 0, A }), A1 = [[1.5, 1.42], [-.2, .3]], B1 = [[.3, .7], [-1.5, -1.42]];
+  let ax, bx = X; a.fix = b.fix = null;
+  if (t < t1) { a.state = 'run'; ax = -20 + (X - (faint ? 2 : 20) + 20) * t / t1; $('ss').textContent = '달려가고 있습니다'; }
+  else if (t < t2) { ax = X - (faint ? 2 : 20); a.fix = faint ? cpr : pat; $('ss').textContent = faint ? '하나, 둘, 하나, 둘! 숨이 돌아옵니다' : '어깨를 다독입니다'; }
+  else if (t < t3) { const k = (t - t2) / (t3 - t2), e = k * k * (3 - 2 * k); ax = X - (faint ? 2 : 20) + (faint ? -10 : 8) * e; bx = X + 2 * e; a.fix = mix(faint ? cpr : pat, hug(pose('stand', 0), A1), e); b.fix = mix({ droop: { walk: .5, kneel: .55, crawl: .2 }[S.state] || 0, ...pose(S.state, 0) }, hug(pose('stand', 0), B1), e); $('ss').textContent = '어깨를 빌려 일으켜 세웁니다'; }
+  else { const g = (t - t3) * 13; ax = X - 12 + g; bx = X + 2 + g; a.fix = hug(w, A1); b.fix = hug(w, B1); $('ss').textContent = '어깨동무하고 함께 다시 갑니다'; $('sm').textContent = S.words; }
+  a.draw(dt); b.draw(dt); $('pa2').setAttribute('transform', `translate(${ax.toFixed(1)} 78)`); $('pb').setAttribute('transform', `translate(${bx.toFixed(1)} 78)`);
+  $('hs').innerHTML = t < t3 - .4 ? '' : [0, 1, 2].map(i => { const u = (S.t * .5 + i / 3) % 1; return `<path style="fill:var(--sun)" opacity="${(1 - u).toFixed(2)}" transform="translate(${(bx - 6 + 9 * Math.sin(i * 2 + u * 3)).toFixed(1)} ${(36 - 26 * u).toFixed(1)}) scale(.8)" d="M0 4C-9-3-4-8 0-4 4-8 9-3 0 4z"/>`; }).join('');
+};
+const mix = (a, b, k) => Array.isArray(a) ? a.map((x, i) => mix(x, b[i], k)) : typeof a === 'object' ? { y: mix(a.y, b.y, k), lean: mix(a.lean, b.lean, k), L: mix(a.L, b.L, k), A: mix(a.A, b.A, k), droop: mix(a.droop || 0, b.droop || 0, k) } : a + (b - a) * k;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), ACT = new Map(); // svg -> figure
+let last = 0;
+const loop = t => { const dt = Math.min(.06, (t - last) / 1000); if (dt > .028) { last = t; for (const [s, o] of ACT) if (!s.isConnected) ACT.delete(s); else if (o.on !== false && s.getClientRects().length) o.draw(calm.matches ? 0 : dt); tick(dt); if (!calm.matches) scene(dt); } requestAnimationFrame(loop); };
+const put = (svg, av, state) => { const o = figure(svg, av, state); ACT.set(svg, o); return o; };
+/* 길 그림 */
+const NS = 'http://www.w3.org/2000/svg';
+$('road').innerHTML = `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient><radialGradient id="s"><stop offset=".3" stop-color="var(--orb)" stop-opacity=".85"/><stop offset="1" stop-color="var(--orb)" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#g)" d="M-400-400h1200V200H-400z"/><circle cx="262" cy="128" r="84" fill="url(#s)"/><circle cx="262" cy="128" r="27" fill="var(--orb)"/>
+<path fill="var(--h1)" d="M-400 150C-250 105-150 160-40 138S90 104 160 132s130 14 200-8 260 30 440 4v200H-400z"/>
+<path fill="var(--h2)" d="M-400 172c190-30 300 14 420-10s170-26 242-20 120 26 210 14 200-20 328 4v170H-400z"/>
+<g fill="var(--h4)"><path d="M250 143v-13l8-6 8 6v13zM256 125v-11h1.4v3h2.4v1.3h-2.4v6.7z"/></g>
+<path fill="var(--h3)" d="M-400 214c200-46 330-6 470-26s210-24 330-2 260 10 400-10v170H-400z"/>
+<path fill="var(--h4)" d="M-400 258c180-36 300-10 420-14 160-6 230-26 380-6s260 14 400 0v300H-400z"/>
+<g id="trees"></g><path id="way" fill="none" d="M110 296C200 286 330 282 326 262S150 246 118 228 190 204 254 196 316 180 268 170 214 160 236 153 258 147 258 144"/><g id="rd"></g><g id="stones"></g><g id="pin"></g>`;
+const way = $('way'), len = way.getTotalLength(), depth = y => .1 + .9 * ((y - 143) / 153) ** 1.15;
+{ let r = ''; for (let i = 0; i <= 420; i++) { const p = way.getPointAtLength(len * i / 420), k = depth(Math.max(143.5, p.y)); r += `<ellipse cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${(15 * k).toFixed(1)}" ry="${(6.5 * k).toFixed(1)}"/>`; } $('rd').innerHTML = r; $('rd').setAttribute('fill', 'var(--road)');
+  $('trees').innerHTML = [[24, 236, 1], [46, 243, 1.25], [372, 232, 1.05], [392, 240, 1.4], [70, 196, .6], [84, 199, .7], [350, 192, .6], [-30, 250, 1.5], [430, 246, 1.4], [-90, 246, 1.2], [490, 240, 1.3]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="var(--h4)" d="M0-34C9-24 9-6 0 0-9-6-9-24 0-34z"/><path fill="var(--h3)" d="M0-34C9-24 9-6 0 0 4-10 4-24 0-34z"/></g>`).join(''); }
+const PTS = DATES.map((_, i) => way.getPointAtLength(len * (.012 + .985 * (1 - (1 - i / 299) ** 1.75)))); // 가까운 돌은 넓게, 먼 돌은 촘촘하게
+$('stones').innerHTML = PTS.map((p, i) => { const k = depth(Math.max(143.5, p.y)); return `<ellipse cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" rx="${(4 * k + .25).toFixed(2)}" ry="${(2.5 * k + .2).toFixed(2)}"/>`; }).join('');
+const STONES = [...$('stones').children];
+/* t(1월 1일 = 1)인 날, a부터 b일차까지의 분량을 얼마나 읽었는지 */
+const DI = DATES.map(idx), started = () => midnight() >= DATES[0];
+const count = (L, t, a, b) => { let n = 0; for (let i = a; i < b; i++) if (L[i] && L[i] <= t) n++; return n; };
+const sched = (t, a, b) => { let n = 0; for (let i = a; i < b; i++) if (DI[i] < t) n++; return n; };
+const behind = (L, t, a = 0, b = N) => sched(t, a, b) - count(L, t, a, b);
+/* 늦게 참여한 분은 참여한 날(L.since)부터만 셉니다. */
+const tired = (L, t, a = 0, b = N) => { const s = L.since || 1; return level(Math.min(behind(L, t, a, b), sched(t, a, b) - sched(Math.min(s, t), a, b)), t - Math.max(s, DI[a], ...L.filter(x => x <= t))); };
+const stateAt = (L, t, a, b, live = started()) => count(L, t, a, b) === b - a ? 'cheer' : !live ? 'stand' : STATE[tired(L, t, a, b)][0];
+const drawRoad = () => {
+  STONES.forEach((e, i) => e.setAttribute('fill', has(i + 1) ? 'var(--lit)' : 'var(--stone)'));
+  const p = PTS[Math.max(0, st.done.indexOf('0') < 0 ? N - 1 : st.done.indexOf('0'))], k = .45 + .55 * depth(Math.max(143.5, p.y));
+  $('pin').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${k})`); $('pin').setAttribute('class', 'fig'); put($('pin'), st.av, stateAt(parse(st.log, st.since), idx(midnight()), 0, N));
+};
+/* 오늘 */
+const message = () => { const t = $('note').value.trim(); return `📖 ${cur}일차 읽기 완료!\n${LABELS[cur - 1]} (${total(st.done)}/300일, ${dist(total(st.done))})${t ? '\n\n' + t : ''}${APP_URL ? '\n\n' + APP_URL : ''}`; };
+const drawToday = () => {
+  const d = due(), n = total(st.done), t = midnight(), before = Math.round((DATES[0] - t) / 864e5);
+  $('sub').textContent = before > 0 ? `1월 1일 시작까지 ${before}일` : n === N ? '42.195km, 300일을 완주했습니다' : `${n}일, ${dist(n)}를 달렸습니다. 결승선까지 ${n ? dist(N - n) : '42.195km'}`;
+  $('when').textContent = `${cur}일차, ${fmt(DATES[cur - 1])}`;
+  $('prev').disabled = cur === 1; $('next').disabled = cur === N;
+  for (const b of ['prev', 'next']) $(b).style.visibility = $(b).disabled ? 'hidden' : '';
+  $('rest').hidden = !(t.getDay() === 0 && d > 0 && d < N && cur === d);
+  $('rest').textContent = '오늘은 주일입니다. 통독은 쉬고, 아래에는 어제 분량이 보입니다.';
+  $('pass').textContent = LABELS[cur - 1];
+  $('est').textContent = `모두 ${chapters(cur).length}장, 소리 내지 않고 읽으면 ${Math.round(PLAN.len[cur - 1] / 400)}분 안팎입니다.`;
+  for (const b of [$('done'), $('rdone')]) { b.textContent = has(cur) ? '완료했습니다 (누르면 취소)' : '읽기 완료'; b.className = has(cur) ? 'line' : 'main'; }
+  $('open').className = has(cur) ? 'line' : 'line';
+  $('after').hidden = !has(cur); $('msg').textContent = message();
+  $('postit').hidden = !st.me;
+  const miss = DATES.map((_, i) => i + 1).filter(i => (i < d || (i === d && !isToday(d))) && !has(i));
+  $('late').hidden = !miss.length || miss[0] === cur;
+  $('late').textContent = miss.length ? `아직 체크하지 않은 날이 ${miss.length}일 있습니다. ${miss[0]}일차부터 이어 읽기. 하루에 이틀치씩 읽으면 ${miss.length}일 만에 따라잡습니다.` : '';
+  const gp = G?.pats || []; $('gotpats').hidden = !st.me || !gp.length; $('gotpats').innerHTML = '<h3>나를 다독여 주신 분들</h3>' + gp.slice(0, 3).map(p => `<p>${esc(p.text)}<br><span class="small">${esc(p.name || '함께 달리는 분')}</span></p>`).join('') + '<button class="line" id="replay">다가온 장면 보기</button>'; if ($('replay')) $('replay').onclick = () => rescue('', st.av, stateAt(parse(st.log, st.since), idx(midnight()), 0, N), gp[0].text);
+  $('late').onclick = () => show(miss[0]);
+};
+const show = n => { if (n !== cur) $('note').value = ''; cur = Math.min(N, Math.max(1, n)); drawToday(); };
+/* 읽기표 */
+const drawPlan = () => {
+  const open = [...document.querySelectorAll('#months details')].map(e => e.open), nowM = DATES[Math.max(0, due() - 1)].getMonth(), d = due();
+  $('months').innerHTML = Array.from({ length: 12 }, (_, m) => {
+    const ds = DATES.map((x, i) => [x, i + 1]).filter(([x]) => x.getMonth() === m);
+    return `<details ${(open.length ? open[m] : m === nowM) ? 'open' : ''}><summary>${m + 1}월<span>${ds.filter(([, n]) => has(n)).length} / ${ds.length}일</span></summary><div class="days">${ds.map(([x, n]) => `<div class="day${isToday(n) ? ' now' : ''}"><button class="go" data-go="${n}"><i>${m + 1}/${x.getDate()} (${'일월화수목금토'[x.getDay()]})</i><span>${LABELS[n - 1]}</span></button><button class="tick" data-t="${n}" aria-pressed="${has(n)}" aria-label="${n}일차 완료"></button></div>`).join('')}</div></details>`;
+  }).join('');
+};
+$('months').onclick = e => {
+  const t = e.target.closest('[data-t]'), g = e.target.closest('[data-go]');
+  if (t) { const n = +t.dataset.t; mark(n, !has(n)); document.querySelector(`[data-t="${n}"]`)?.focus(); }
+  if (g) { show(+g.dataset.go); location.hash = 'today'; }
+};
+/* 내 기록 */
+const drawMe = () => {
+  const n = total(st.done), d = due(); $('mine').textContent = `${n} / 300일`;
+  const ch = DATES.reduce((a, _, i) => a + (has(i + 1) ? chapters(i + 1).length : 0), 0);
+  $('pace').textContent = `성경 1,189장 가운데 ${ch.toLocaleString('ko')}장을 읽었습니다. ` + (!d ? '통독은 1월 1일에 시작합니다.' : n >= d ? '일정에 맞게 걷고 있습니다.' : `오늘 일정까지 ${d - n}일 분량이 남아 있습니다.`);
+  $('leavebox').hidden = !st.me;
+};
+/* 함께 */
+let G = null, busy = false, err = '';
+const DEMO = 60;
+const demo = () => {
+  const mk = (i, name, av, f, x = {}) => ({ id: 'd' + i, name, av, log: DATES.map((_, k) => { const v = k < DEMO + 6 ? f(k) : 0; return b36(v && v <= DI[DEMO - 1] ? v : 0); }).join(''), pats: 0, ...x });
+  const D = k => DI[k];
+  return { pats: [], members: [mk(1, '예시 하나', '01', D), mk(2, '예시 둘', '15', k => D(k) + k % 3), mk(3, '예시 셋', '23', k => k < 45 ? D(k) : 0, { pats: 2 }), mk(4, '예시 넷', '34', k => k < 56 ? D(k) + 1 : 0), mk(5, '', '', k => k < 28 ? D(k) + (k >> 2) : 0, { hide: true }), mk(6, '예시 여섯', '42', k => k < 20 ? D(k) : k < 52 ? D(k) + 12 : 0), mk(7, '예시 일곱', '50', k => Math.max(1, D(k) - 5)), mk(8, '예시 여덟', '61', k => k < 59 ? D(k) : 0), mk(9, '예시 아홉', '72', D), mk(10, '예시 열', '03', k => D(k) + 1), mk(11, '예시 열하나', '14', k => k < 44 ? D(k) + 14 : 0), mk(12, '예시 열둘', '25', D)],
+    posts: [{ id: '1', day: 60, name: '예시 둘', text: '오늘 분량 다 읽었습니다. 모두 힘내세요!', cheers: 3 }, { id: '2', day: 59, name: '예시 넷', text: '며칠 쉬었지만 오늘 다시 시작합니다.', cheers: 4, cheered: true }] };
+};
+const LIVE = !!GROUP_URL, gnow = () => LIVE ? idx(midnight()) : DI[DEMO - 1], gstart = () => !LIVE || started();
+const calls = m => m.name || '이름 없는 선수';
+/* 마라톤 42.195km를 300일로 나누면 하루 약 141m */
+const dist = n => { const m = n * 42195 / N; return n === N ? '42.195km' : m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`; };
+const PX = 58, HOME = 250; // 하루의 너비와 출발선 위치(px)
+let editing = false, mode = 'road', off = null, clock = null, LN = [], who = null;
+const PER = { month: Array.from({ length: 12 }, (_, m) => [`${m + 1}월`, m, m + 1]), quarter: [0, 1, 2, 3].map(q => [`${q + 1}분기`, q * 3, q * 3 + 3]) };
+const period = () => { if (mode === 'all' || mode === 'road') return { name: '전체', a: 0, b: N }; const [name, x, y] = PER[mode][off]; return { name, a: DATES.findIndex(d => d.getMonth() >= x), b: DATES.filter(d => d.getMonth() < y).length }; };
+const setMode = m => { mode = m; const mo = new Date(2027, 0, gnow()).getMonth(); off = new Date(2027, 0, gnow()).getFullYear() > 2027 ? PER[m]?.length - 1 : m === 'month' ? mo : (mo / 3) | 0; clock = null; $('clock').textContent = ''; drawTrack(); };
+/* 같은 자리에 모인 선수들은 앞뒤 줄로 서서 바글바글하게 보입니다. */
+const crowd = (t, ease) => {
+  const at = {}, far = [];
+  for (const l of LN) {
+    const n = count(l.L, t, 0, N), j = at[n] = (at[n] ?? -1) + 1, row = (j * 2 + (j % 5 > 2 ? 1 : 0)) % 5, x = HOME - 40 + n * PX - (n ? 9 : 26) * row - (j / 5 | 0) * (n ? 26 : 40), y = 122 + row * 27;
+    l.n = n; l.x = l.x === undefined || !ease ? x : l.x + (x - l.x) * .15; l.y = l.y === undefined || !ease ? y : l.y + (y - l.y) * .15; far.push(n);
+    l.o.state = stateAt(l.L, t, 0, N, gstart()); l.e.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px)`; const z = Math.round(l.y); if (l.z !== z) l.e.style.zIndex = l.z = z;
+  }
+  return Math.max(...far, 0);
+};
+const see = (x, smooth) => $('scroll').scrollTo({ left: x - $('scroll').clientWidth * .55, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+const mePos = () => { const l = LN.find(l => l.m.me); return l ? l.x + 29 : HOME + sched(gnow() + 1, 0, N) * PX; };
+const drawWorld = M => {
+  const now = gnow(), d = gstart() ? sched(now + 1, 0, N) : 0, front = Math.max(d, ...M.map(m => count(parse(m.log), now, 0, N))), end = Math.min(N, front + 12), first = new Map();
+  chapters(1); FLAT.forEach(([b, c], i) => { if (!c) { const n = PLAN.starts.filter(s => s <= i).length; first.set(n, [...(first.get(n) || []), PLAN.ko[b]]); } });
+  let s = '<div class="hill"></div><div class="hill"></div><div id="ground"></div><div id="asphalt"></div>';
+  for (let n = 1; n <= end; n++) s += `<div class="mk" style="left:${HOME + n * PX}px"><span>${n}일<br>${dist(n)}</span></div>`;
+  for (const [n, b] of first) if (n <= end) s += `<div class="sign" style="left:${HOME + (n - .5) * PX}px">${b[0]}${b.length > 1 ? ` 외 ${b.length - 1}권` : ''}</div>`;
+  s += `<div class="gate" style="left:${HOME}px"><b>출발</b></div>` + (d ? `<div class="gate" style="left:${HOME + d * PX}px;width:4px;background:var(--lit);top:128px"><b>${LIVE ? '오늘' : '예시 날짜'}</b></div>` : '') + (end === N ? `<div class="gate" style="left:${HOME + N * PX + 6}px"><b>결승선 42.195km</b></div>` : '');
+  $('world').style.width = HOME + end * PX + (end === N ? 260 : 30) + 'px';
+  $('world').innerHTML = s + M.map((m, i) => `<button class="rn${m.me ? ' me' : ''}" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(m.name || '이름 숨김')}${m.pats ? ` ♥${+m.pats}` : ''}</span></button>`).join('');
+};
+const place = t => { // 선수들을 t 날짜의 자리로
+  if (mode === 'road') { crowd(t, !!clock); if (clock) see(LN.some(l => l.m.me) ? mePos() : HOME + sched(t + 1, 0, N) * PX); return; }
+  const { a, b } = period(), w = $('lanes').clientWidth || 340, span = w - 14 - 58, X = f => f * span;
+  for (const l of LN) { const f = count(l.L, t, a, b) / (b - a); l.x = l.x === undefined || !clock ? f : l.x + (f - l.x) * .18; l.o.state = stateAt(l.L, t, a, b, gstart()); l.svg.style.transform = `translateX(${X(l.x).toFixed(1)}px)`; const nw = l.w ||= l.nm.offsetWidth; l.nm.style.transform = `translateX(${Math.max(6, Math.min(w - 22 - nw, X(l.x) + 29 - nw / 2)).toFixed(1)}px)`; }
+  const s = Math.min(1, sched(t + 1, a, b) / (b - a)); $('flag').style.transform = `translateX(${(X(s) + 29).toFixed(1)}px)`; $('flag').hidden = !gstart();
+  const g = $('flag').firstElementChild; g.textContent = clock ? '일정' : LIVE ? '오늘 일정' : '일정'; g.style.right = s > .6 ? '6px' : ''; g.style.left = s > .6 ? '' : '6px'; $('goal').firstElementChild.hidden = s > .6;
+};
+const tick = dt => { if (!clock) return; clock.t = Math.min(clock.end, clock.t + dt * clock.speed); const t = Math.floor(clock.t); $('clock').textContent = t < 1 ? '출발 준비' : fmt(new Date(2027, 0, t)); place(t); if (clock.t >= clock.end && (clock.hold -= dt) < 0) { clock = null; $('play').textContent = '다시 보기'; $('clock').textContent = ''; place(gnow()); } };
+const eye = new IntersectionObserver(es => es.forEach(e => { const l = LN.find(l => l.svg === e.target); if (l) l.o.on = e.isIntersecting; }));
+const drawTrack = () => {
+  const p = period(), now = gnow(), M = [...G.members].sort((x, y) => !!y.me - !!x.me || (x.name ? 0 : 1) - (y.name ? 0 : 1) || x.name.localeCompare(y.name, 'ko'));
+  $('range').innerHTML = [['all', '전체'], ['quarter', '분기별'], ['month', '월별']].map(([k, v]) => `<button data-m="${k}" aria-pressed="${mode === k}">${v}</button>`).join('');
+  $('rl').textContent = mode === 'all' ? '1월 1일부터 12월 16일까지' : p.name; $('rp').hidden = $('rn').hidden = mode === 'all' || mode === 'road'; $('rp').disabled = !off; $('rn').disabled = !!PER[mode] && off >= PER[mode].length - 1;
+  $('play').textContent = clock ? '멈추기' : '움직임 보기'; $('play').hidden = !gstart() || DI[p.a] > now;
+  const road = mode === 'road'; $('scroll').hidden = !road; $('track').hidden = $('range').hidden = road; $('find').hidden = !road; $('rl').hidden = road;
+  document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.w === 'road') === road));
+  if (road) drawWorld(M); else $('world').innerHTML = '';
+  $('lanes').innerHTML = road ? '' : M.map((m, i) => `<button class="lane" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(calls(m))}${m.me ? ' (나)' : ''} ${count(parse(m.log), now, p.a, p.b)}일${m.pats ? ` <span style="color:var(--sun)" aria-label="다독임 ${+m.pats}번">♥${+m.pats}</span>` : ''}</span></button>`).join('');
+  eye.disconnect(); LN = [...(road ? $('world').querySelectorAll('.rn') : $('lanes').children)].map((e, i) => { const svg = e.querySelector('svg'), L = parse(M[i].log, M[i].since); eye.observe(svg); return { e, m: M[i], L, svg, nm: e.querySelector('.nm'), o: put(svg, M[i].av, 'stand') }; });
+  place(now); if (road && !seen1) requestAnimationFrame(() => { see(mePos()); seen1 = $('scroll').clientWidth > 0; });
+};
+let seen1 = false;
+$('find').onclick = () => see(mePos(), true);
+$('view').onclick = e => { const w = e.target.closest('[data-w]')?.dataset.w; if (w) { seen1 = false; setMode(w); } };
+$('world').onclick = e => { const b = e.target.closest('[data-i]'); if (b) openWho(LN[b.dataset.i].m); };
+$('range').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); };
+const step = d => { off = Math.max(0, Math.min(PER[mode].length - 1, off + d)); clock = null; $('clock').textContent = ''; drawTrack(); };
+$('rp').onclick = () => step(-1); $('rn').onclick = () => step(1);
+$('play').onclick = () => { if (clock) { clock = null; $('clock').textContent = ''; return drawTrack(); } const { a, b } = period(), end = Math.min(gnow(), DI[b - 1] + 1), from = DI[a]; if (mode === 'road') { crowd(0); see(HOME); } else for (const l of LN) l.x = 0; clock = { t: mode === 'road' ? from - 3 : from, end, speed: Math.max(4, (end - from) / 7), hold: 1.2 }; $('play').textContent = '멈추기'; };
+new ResizeObserver(() => { if (LN.length && !clock) place(gnow()); }).observe($('lanes'));
+const drawGroup = () => {
+  const me = st.me, in_ = me && !editing; $('join').hidden = in_; $('group').hidden = (LIVE && !me) || editing; $('sample').hidden = LIVE; $('tojoin').hidden = !!me; $('edit').hidden = !me;
+  $('joint').textContent = editing ? '내 선수와 이름 설정' : '함께 달릴 준비하기'; $('joinb').textContent = editing ? '저장하기' : '참여하기'; $('joinx').hidden = !editing; $('agreeb').hidden = editing; $('roomb').hidden = editing || !LIVE || !!room;
+  if ($('group').hidden) return;
+  if (LIVE && !G) { $('key').textContent = err || '불러오는 중입니다.'; return; }
+  if (!LIVE) { G ||= demo(); G.members = G.members.filter(m => !m.me); if (me) G.members.push({ id: 'me', me: true, name: me.name, hide: me.hide, av: st.av, log: DATES.map((_, i) => b36(i < DEMO ? DI[i] : 0)).join(''), pats: 0 }); }
+  const now = gnow(), d = DI.filter(x => x <= now).length, td = G.members.filter(m => parse(m.log)[d - 1]).length;
+  $('key').textContent = err || (gstart() ? `${d}일차, ${LABELS[d - 1]}. ${G.members.length}명 가운데 ${td}명이 읽었습니다. 결승선까지 ${dist(N - d)} 남았습니다.` : `${G.members.length}명이 출발선에 섰습니다. 1월 1일에 함께 출발합니다.`);
+  if (!clock) drawTrack();
+  const T = gstart() ? G.members.map(m => ({ m, s: tired(parse(m.log, m.since), now) })).filter(x => x.s >= 2 && !x.m.me).sort((x, y) => y.s - x.s) : [];
+  $('care').innerHTML = T.length ? T.map(({ m, s }) => `<div class="care"><svg class="fig" viewBox="-26 -50 52 54" style="--fig:currentColor" aria-hidden="true"></svg><p><b>${esc(calls(m))}</b><br><span class="small">${STATE[s][1]}</span></p><button class="line" style="width:auto" data-w="${esc(m.id)}">다독이기</button></div>`).join('') : `<p class="small">${gstart() ? '지금은 모두 잘 달리고 있습니다.' : '출발한 뒤에 지친 분이 있으면 여기에 보입니다.'}</p>`;
+  [...$('care').querySelectorAll('svg')].forEach((s, i) => put(s, T[i].m.av, STATE[T[i].s][0]));
+  $('posts').innerHTML = G.posts.length ? G.posts.map(p => `<div class="post"><span class="small">${esc(p.name || '함께 달리는 분')}, ${+p.day}일차</span><p>${esc(p.text)}</p><button class="cheer" data-c="${esc(p.id)}" aria-pressed="${!!p.cheered}">응원해요 ${+p.cheers || ''}</button>${p.mine ? `<button class="quiet small" data-x="${esc(p.id)}">지우기</button>` : ''}</div>`).join('') : '<p class="small">아직 나눈 글이 없습니다. 첫 응원을 남겨 보세요.</p>';
+};
+/* 선수 카드와 다독이기 */
+const SAY = ['기다리고 있어요. 오늘 한 장부터 같이 읽어요.', '쉬어 가도 괜찮아요. 함께라서 든든합니다.', '밀린 날은 천천히, 오늘 분량부터 다시 시작해요.', '기도하고 있습니다. 힘내세요!'];
+const openWho = m => {
+  who = m; const L = parse(m.log, m.since), b = behind(L, gnow()), s = stateAt(L, gnow(), 0, N, gstart()); put($('who').querySelector('svg'), m.av, s);
+  $('wn').textContent = calls(m) + (m.me ? ' (나)' : ''); $('ws').textContent = `300일 가운데 ${count(L, gnow(), 0, N)}일, ${dist(count(L, gnow(), 0, N))}를 달렸고 ${STATE.find(x => x[0] === s)[1]}.${m.me && b > 0 ? ` 오늘 일정까지 ${b}일 분량이 남았습니다.` : ''}`;
+  $('wc').hidden = !!m.me; $('wt').value = SAY[0]; $('wshare').hidden = !m.name; drawSay(); $('who').showModal();
+};
+const drawSay = () => $('wo').innerHTML = SAY.map((s, i) => `<button class="opt" data-s="${i}" aria-pressed="${$('wt').value === s}">${s}</button>`).join('');
+$('wo').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('wt').value = SAY[b.dataset.s]; drawSay(); } };
+$('wt').oninput = drawSay; $('wx').onclick = () => $('who').close();
+$('lanes').onclick = e => { const b = e.target.closest('[data-i]'); if (b) openWho(LN[b.dataset.i].m); };
+$('care').onclick = e => { const b = e.target.closest('[data-w]'); if (b) openWho(G.members.find(m => m.id === b.dataset.w)); };
+$('wsend').onclick = e => act(e.target, async () => { const text = $('wt').value.trim(); if (!text) return toast('한마디를 적어 주세요.'); if (LIVE) await call('comfort', { to: who.id, text }); else who.pats++; const L = parse(who.log, who.since), s = stateAt(L, gnow(), 0, N, gstart()); $('who').close(); drawGroup(); rescue(st.av, who.av, s, `${calls(who)}께 전했습니다. “${text}”`); });
+$('sx').onclick = () => $('scene').close(); $('scene').onclose = () => SC = null;
+$('wshare').onclick = () => { $('who').close(); send(`${who.name}님, ${$('wt').value.trim()}${APP_URL ? '\n' + APP_URL : ''}`); };
+/* 내 선수 고르기 */
+let room = '', pickAv = st.av, mine = null;
+const drawPick = () => {
+  $('pc').innerHTML = COL.map((c, i) => `<button type="button" data-k="${i}" aria-pressed="${+pickAv[0] === i}" aria-label="${i + 1}번 색"><i style="background:${c}"></i></button>`).join('');
+  $('pa').innerHTML = HAT.map((n, i) => `<button type="button" data-k="${i}" aria-pressed="${+pickAv[1] === i}" aria-label="${n}"><svg viewBox="-13 -11 26 20" width="40" height="32" class="fig" style="--fig:currentColor"><circle r="4.8" fill="#ffe3c8" stroke="var(--fig)" stroke-width="2"/>${HATS(COL[pickAv[0]])[i]}</svg></button>`).join('');
+  put($('me1').querySelector('svg'), pickAv, 'run');
+};
+$('pc').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { pickAv = b.dataset.k + pickAv[1]; drawPick(); } };
+$('pa').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { pickAv = pickAv[0] + b.dataset.k; drawPick(); } };
+$('edit').onclick = () => { editing = true; pickAv = st.av; $('name').value = st.me.name; $('hide').value = st.me.hide ? '1' : ''; drawPick(); drawGroup(); scrollTo(0, 0); };
+$('tojoin').onclick = () => $('join').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+$('joinx').onclick = () => { editing = false; drawGroup(); };
+const ERR = { code: '참여 코드가 맞지 않습니다. 운영자에게 확인해 주세요.', key: '이 이름의 기록을 확인할 수 없습니다. 운영자에게 알려 주세요.', gone: '참여 기록을 찾지 못했습니다. 다시 참여해 주세요.', agree: '개인정보 안내에 동의해 주세요.', again: '오늘은 이미 이분을 다독이셨습니다. 마음이 잘 전해졌을 거예요.', gone2: '이분은 함께 읽기에서 나가셨습니다.', closed: '통독이 끝나 함께 읽기 기록을 모두 지웠습니다.', full: '더 저장할 자리가 없습니다. 운영자에게 알려 주세요.' };
+const call = async (a, more = {}, me = st.me) => {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), 25000);
+  try {
+    const r = await fetch(GROUP_URL, { method: 'POST', body: JSON.stringify({ a, ...me, av: st.av, ...more }), signal: c.signal }), j = await r.json();
+    if (!j.ok) throw Object.assign(new Error(ERR[j.error] || '저장하지 못했습니다. 잠시 뒤 다시 해 주세요.'), { known: j.error });
+    if (j.members) { G = j; err = ''; } return j;
+  } catch (e) { throw e.known ? e : new Error('인터넷에 연결되지 않았습니다. 기록은 이 휴대폰에 남아 있습니다.'); } finally { clearTimeout(k); }
+};
+let again = false;
+const sync = async () => {
+  if (!GROUP_URL || !st.me) return; if (busy) { again = true; return; } busy = true;
+  try { do { again = false; const sent = st.log; await call(st.dirty ? 'save' : 'list', { log: sent }); if (st.log === sent) { st.dirty = false; keep(); } else again = true; } while (again && st.me); }
+  catch (e) { err = e.message; if (e.known === 'gone') { st.me = null; keep(); } }
+  busy = false; drawGroup(); drawToday();
+};
+const act = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } btn.disabled = false; };
+$('joinb').onclick = e => act(e.target, async () => {
+  const name = $('name').value.trim(), hide = !!$('hide').value, code = editing ? st.me.code : (room || $('room').value.trim());
+  if (!name) return toast('이름이나 별명을 적어 주세요.'); if (LIVE && !code) return toast('참여 코드를 적어 주세요.'); if (!editing && !$('agree').checked) return toast('개인정보 안내를 읽고 동의해 주세요.');
+  const me = { ...(st.me || { id: rnd(16), key: rnd(32) }), name, code, hide }, was = editing;
+  if (LIVE) await call('save', { log: st.log, av: pickAv, agree: true }, me);
+  st.me = me; st.av = pickAv; st.dirty = false; editing = false; keep(); draw(); scrollTo(0, 0); toast(was ? '저장했습니다.' : '함께 읽기에 참여했습니다.');
+});
+const post = async (text, day) => { if (!text) return toast('나눌 글을 적어 주세요.'); if (!GROUP_URL) return toast('미리보기라서 글은 저장되지 않습니다.'); await call('post', { text, day }); drawGroup(); toast('함께 화면에 나눴습니다.'); return true; };
+$('sayb').onclick = e => act(e.target, async () => { if (await post($('say').value.trim(), Math.max(1, due()))) $('say').value = ''; });
+$('postit').onclick = e => act(e.target, () => post($('note').value.trim(), cur));
+$('posts').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!GROUP_URL) { const p = G.posts.find(p => p.id === b.dataset.c); p.cheered = !p.cheered; p.cheers += p.cheered ? 1 : -1; return drawGroup(); }
+  act(b, async () => { await call(b.dataset.c ? 'cheer' : 'unpost', { post: b.dataset.c || b.dataset.x }); drawGroup(); }); };
+$('refresh').onclick = () => GROUP_URL ? sync() : toast('미리보기에서는 예시만 보입니다.');
+let sure = 0;
+$('leave').onclick = e => { if (Date.now() - sure > 6000) { sure = Date.now(); return toast('정말 나가시려면 한 번 더 눌러 주세요.'); } act(e.target, async () => { if (LIVE) await call('leave'); st.me = null; st.dirty = false; G = null; keep(); draw(); toast('함께 읽기에서 나왔습니다.'); }); };
+/* 보내기 */
+const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast('복사하지 못했습니다. 메시지를 길게 눌러 복사해 주세요.'); } };
+$('copy').onclick = () => copy(message(), '복사했습니다. 단톡방에 붙여 넣어 주세요.');
+const send = async text => { if (navigator.share) try { return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; } copy(text, '복사했습니다. 톡에 붙여 넣어 주세요.'); };
+$('send').onclick = () => send(message());
+$('note').oninput = () => $('msg').textContent = message();
+$('exp').onclick = () => copy('B300.' + btoa(unescape(encodeURIComponent(JSON.stringify({ log: st.log, hl: st.hl, av: st.av, me: st.me })))), '옮기기 글을 복사했습니다.');
+$('impb').onclick = () => {
+  try {
+    const j = JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim().replace(/^B300\./, ''))))); if (!j.log && /^[01]{300}$/.test(j.done)) j.log = guess(j.done); if (!/^[0-9a-z]{600}$/.test(j.log)) throw 0;
+    const m = j.me; if (m && [m.id, m.key, m.name, m.code].every(x => typeof x === 'string')) { st.me = { id: m.id, key: m.key, name: m.name, code: m.code, hide: !!m.hide }; G = null; }
+    if (/^[0-7][0-5]$/.test(j.av)) st.av = j.av; for (const [k, v] of Object.entries(j.hl || {})) if (/^n?\d+\.\d+\.\d+$/.test(k) && [0, 1, 2, 3].includes(v)) st.hl[k] = v;
+    $('imp').value = ''; setLog(DATES.map((_, i) => { const a = st.log.substr(i * 2, 2), b = j.log.substr(i * 2, 2); return a === '00' ? b : a; }).join('')); toast('기록을 불러와 합쳤습니다.');
+  } catch { toast('옮기기 글이 맞지 않습니다. 전체를 복사했는지 확인해 주세요.'); }
+};
+$('bulk').onclick = () => { const n = +$('upto').value; if (!(Number.isInteger(n) && n >= 1 && n <= N)) return toast('1부터 300 사이의 숫자를 적어 주세요.'); const old = st.log; setLog(guess('1'.repeat(n)).slice(0, n * 2).replace(/../g, (x, i) => st.log.substr(i, 2) === '00' ? x : st.log.substr(i, 2)) + st.log.slice(n * 2)); toast(`${n}일차까지 완료로 표시했습니다.`, '되돌리기', () => setLog(old)); };
+/* 본문 */
+const VER = { ko: ['개역한글', '성경전서 개역한글판', 'ko'], en: ['English (BSB)', 'Berean Standard Bible', 'en'], be: ['쉬운 영어 (BBE)', 'Bible in Basic English', 'en'], nl: ['Nederlands (OpenVertaling)', 'OpenVertaling', 'nl'], nw: ['쉬운 네덜란드어 (OpenWoord)', 'OpenWoord', 'nl'] };
+$('ver').innerHTML = Object.entries(VER).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+const USFM = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
+if (!VER[st.lang]) st.lang = 'ko';
+/* 네덜란드어는 시편 등에서 절 번호가 한 절씩 달라 하이라이트를 따로 기억합니다. */
+const fam = () => VER[st.lang][2] === 'nl' ? 'n' : '';
+let sel = [];
+const V = k => $('text').querySelector(`[data-v="${k}"]`), split = k => k.replace('n', '').split('.').map(Number);
+const refOf = ks => { const v = ks.map(k => split(k)[2]).sort((a, b) => a - b), [b, c] = split(ks[0]), l = VER[st.lang][2], out = []; for (const x of v) { const z = out.at(-1); if (z && z[1] === x - 1) z[1] = x; else out.push([x, x]); } return `${PLAN[l][b]} ${PLAN.cnt[b] > 1 ? c + 1 + ':' : ''}${out.map(([x, y]) => x === y ? x : x + '–' + y).join(', ')}`; };
+const verses = () => [...sel].sort((a, b) => split(a)[2] - split(b)[2]).map(k => V(k).dataset.t).join(' ');
+const drawSel = () => { $('text').querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); sel.forEach(k => V(k)?.classList.add('sel')); $('pickbar').hidden = !sel.length; if (sel.length) $('pref').textContent = refOf(sel); $('vpost').hidden = !st.me; };
+const pickV = p => { const k = p.dataset.v, c = k.slice(0, k.lastIndexOf('.') + 1); sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel.filter(x => x.startsWith(c)), k]; drawSel(); };
+$('text').onclick = e => { const p = e.target.closest('[data-v]'); if (p) pickV(p); };
+$('text').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.v) { e.preventDefault(); pickV(e.target); } };
+$('cs').innerHTML = ['노랑', '초록', '파랑', '분홍'].map((n, i) => `<button class="hl${i}" data-h="${i}" aria-label="${n} 하이라이트"></button>`).join('') + '<button data-h="x">색 지우기</button>';
+$('cs').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; for (const k of sel) { V(k).className = ''; if (b.dataset.h === 'x') delete st.hl[k]; else { st.hl[k] = +b.dataset.h; V(k).className = 'hl' + b.dataset.h; } } sel = []; keep(); drawSel(); };
+const quote = () => `${verses()}\n${refOf(sel)} (${VER[st.lang][1]})`;
+$('vx').onclick = () => { sel = []; drawSel(); }; $('vcopy').onclick = () => copy(quote(), '말씀을 복사했습니다.'); $('vshare').onclick = () => send(quote());
+$('vpost').onclick = e => act(e.target, async () => { if (await post(quote().slice(0, 500), cur)) { sel = []; drawSel(); } });
+/* 말씀 이미지 */
+let bg = 0, blob = null, src = '', cardText = null;
+const pic = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/${n}.jpg`; });
+const paint = async () => {
+  const { text, ref, ver } = cardText, W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+  await Promise.all([document.fonts.load('700 40px GB', text + ref), document.fonts.load('400 30px GB', ver)]).catch(() => {});
+  const im = await pic(bg), k = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, '#0007'); s.addColorStop(.5, '#0009'); s.addColorStop(1, '#000a'); g.fillStyle = s; g.fillRect(0, 0, W, H);
+  let size = 66, lines; const fam = 'GB, serif';
+  for (; ; size -= 2) { g.font = `700 ${size}px ${fam}`; lines = ['']; for (const w of text.split(/\s+/)) { const z = lines.at(-1), y = z ? z + ' ' + w : w; if (g.measureText(y).width > W - 200 && z) lines.push(w); else lines[lines.length - 1] = y; } if (lines.length * size * 1.6 < H - 430) break; if (size < 28) return false; }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.shadowColor = '#000a'; g.shadowBlur = 14; const lh = size * 1.6, y0 = (H - 90 - lines.length * lh) / 2 + size;
+  lines.forEach((l, i) => g.fillText(l, W / 2, y0 + i * lh)); g.font = `700 40px ${fam}`; g.fillText(ref, W / 2, y0 + lines.length * lh + 34); g.font = `400 26px ${fam}`; g.fillText(ver, W / 2, H - 70);
+  blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92)); if (src) URL.revokeObjectURL(src); src = URL.createObjectURL(blob); $('cimg').src = src; $('cimg').alt = `${text} ${ref}`; return true;
+};
+$('vimg').onclick = e => act(e.target, async () => { cardText = { text: verses(), ref: refOf(sel), ver: VER[st.lang][1] }; bg = Math.floor(Math.random() * 14); let ok; try { ok = await paint(); } catch { return toast('배경 그림을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); } if (ok) $('card').showModal(); else toast('한 장에 담기에는 깁니다. 절을 조금 줄여 주세요.'); });
+$('cbg').onclick = e => act(e.target, async () => { bg = (bg + 1) % 14; await paint(); });
+$('cx').onclick = () => $('card').close();
+$('csave').onclick = async () => { const f = new File([blob], 'bible-verse.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = src; a.download = f.name; a.click(); };
+const drawHl = () => { const K = Object.keys(st.hl); $('hls').innerHTML = K.length ? K.map(k => [k, ...split(k)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(([k, b, c, v]) => `<button class="hl${+st.hl[k]}" data-hk="${esc(k)}" style="margin:0 8px 8px 0">${PLAN[k[0] === 'n' ? 'nl' : 'ko'][b]} ${PLAN.cnt[b] > 1 ? c + 1 + ':' : ''}${v}</button>`).join('') : '<p class="small">본문에서 절을 누르면 색을 칠할 수 있습니다. 칠한 말씀이 여기에 모입니다.</p>'; };
+let jump = '';
+$('hls').onclick = e => { const k = e.target.closest('[data-hk]')?.dataset.hk; if (!k) return; const [b, c] = split(k); cur = DATES.findIndex((_, i) => chapters(i + 1).some(x => x[0] === b && x[1] === c)) + 1; if ((k[0] === 'n') !== !!fam()) st.lang = k[0] === 'n' ? 'nl' : 'ko'; jump = k; drawToday(); location.hash = 'read'; };
+const cache = {}; let run = 0;
+const part = (l, k) => cache[l + k] ||= fetch(`data/${l}-${k}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete cache[l + k]; throw e; });
+const book = async (l, b) => { const k = PLAN.g.filter(s => s <= b).length - 1; return (await part(l, k))[b - PLAN.g[k]]; }; // 본문은 언어마다 파일 10개로 나눔
+const drawRead = async top => {
+  const my = ++run, l = st.lang, cs = chapters(cur); $('rh').textContent = `${cur}일차, ${fmt(DATES[cur - 1])}`;
+  document.documentElement.style.setProperty('--fs', st.fs); $('ver').value = l; $('text').lang = VER[l][2]; sel = []; drawSel();
+  if (top) $('text').textContent = '본문을 불러오는 중입니다.';
+  try {
+    const bs = await Promise.all(cs.map(([b]) => book(l, b))); if (my !== run) return;
+    $('text').innerHTML = cs.map(([b, c], i) => `<h2>${esc(PLAN[VER[l][2]][b])}${PLAN.cnt[b] > 1 ? ` ${c + 1}${l === 'ko' ? (b === 18 ? '편' : '장') : ''}` : ''}</h2>${l === 'ko' ? `<p class="ext">더 쉬운 번역으로 이 장 열기: <a href="https://www.bible.com/bible/142/${USFM[b]}.${c + 1}" target="_blank" rel="noopener">새번역</a>, <a href="https://www.bible.com/bible/86/${USFM[b]}.${c + 1}" target="_blank" rel="noopener">현대인의 성경</a></p>` : ''}` + bs[i][c].map((v, k) => { const id = `${fam()}${b}.${c}.${k + 1}`; return v ? `<p tabindex="0" data-v="${id}" data-t="${esc(v)}"${id in st.hl ? ` class="hl${+st.hl[id]}"` : ''}><sup>${k + 1}</sup>${esc(v)}</p>` : ''; }).join('')).join('');
+    if (jump) { V(jump)?.scrollIntoView({ block: 'center' }); jump = ''; }
+  } catch { if (my === run) $('text').textContent = '본문을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; }
+};
+$('bar').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'back') { location.hash = 'today'; return; }
+  if (b.id === 'fm') st.fs = Math.max(.8, +(st.fs - .1).toFixed(1)); if (b.id === 'fp') st.fs = Math.min(1.8, +(st.fs + .1).toFixed(1)); keep(); drawRead(); };
+$('ver').onchange = () => { st.lang = $('ver').value; keep(); drawRead(); };
+/* 화면 */
+$('prev').onclick = () => show(cur - 1); $('next').onclick = () => show(cur + 1); $('open').onclick = () => location.hash = 'read';
+$('done').onclick = () => mark(cur, !has(cur));
+$('rdone').onclick = () => { const v = !has(cur); mark(cur, v); if (v) location.hash = 'today'; };
+const draw = () => { drawRoad(); drawToday(); drawPlan(); drawMe(); drawHl(); drawGroup(); };
+const route = () => {
+  let v = location.hash.slice(1); const j = /^join-([\w-]{1,20})$/.exec(v); if (j) { room = j[1]; drawGroup(); v = 'together'; }
+  if (!['today', 'plan', 'together', 'me', 'read', 'privacy'].includes(v)) v = 'today';
+  document.querySelectorAll('[data-v]').forEach(e => e.hidden = e.dataset.v !== v);
+  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('tabs').hidden = v === 'read'; scrollTo(0, 0); sel = []; drawSel(); if (v !== 'read') scrollTo(0, 0); if (v === 'me') drawHl(); if (v === 'read') drawRead(true); if (v === 'together') sync();
+};
+let seen = +midnight();
+const wake = () => { if (document.hidden) return; load(); if (seen !== +midnight()) { seen = +midnight(); show(due() || 1); } draw(); sync(); };
+addEventListener('hashchange', route); addEventListener('online', sync); document.addEventListener('visibilitychange', wake); setInterval(() => { if (seen !== +midnight()) wake(); }, 60000);
+$('operator').textContent = OPERATOR || '운영자의 이름과 연락처는 앱을 공개하기 전에 여기에 적습니다.';
+cur = due() || 1; if (!st.since) { st.since = total(st.done) ? 1 : idx(midnight()); keep(); }
+drawPick(); draw(); requestAnimationFrame(loop); route(); if (st.dirty) sync();
+}
+</script>
+</body></html>

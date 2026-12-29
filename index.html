@@ -94,7 +94,7 @@ dialog img{width:100%;border-radius:14px;display:block}
 .prose ul{margin:0;padding-inline-start:22px}
 .post{padding:14px 0;border-top:1px solid var(--line)}.post p{white-space:pre-wrap;margin:3px 0 4px}
 .cheer{padding:4px 14px;min-height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--soft);font-size:15px}
-.reacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.reacts.all{display:grid;grid-template-columns:repeat(3,1fr)}.reacts .cheer{display:inline-flex;align-items:center;justify-content:center;gap:6px}.em{font-size:20px;line-height:1}.reacts.all .cheer{flex-direction:column;gap:4px;padding:8px 4px;border-radius:14px}
+.reacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.reacts.all{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.reacts .cheer{display:inline-flex;align-items:center;justify-content:center;gap:6px}.em{font-size:20px;line-height:1}.reacts.all .cheer{padding:6px 0;border-radius:14px}.reacts.all .em{font-size:24px}
 .cheer[aria-pressed=true]{background:var(--pine);color:var(--on);box-shadow:none}
 /* 본문 */
 #read{max-width:700px;margin:auto}
@@ -113,6 +113,12 @@ dialog img{width:100%;border-radius:14px;display:block}
 #tabs a{flex:0 1 180px;text-align:center;padding:17px 4px;color:var(--soft);text-decoration:none;font-size:17px;border-top:3px solid transparent}
 #tabs a[aria-current]{color:var(--pine);font-weight:700;border-color:var(--pine)}
 #toast{position:fixed;inset:auto 16px calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:14px;z-index:5;display:flex;align-items:center;gap:8px}
+button:active{transform:scale(.97)}
+button[aria-busy=true]{cursor:progress;opacity:.8}
+button[data-busy][aria-busy=true]{font-size:0}
+button[data-busy][aria-busy=true]::before{content:'';display:inline-block;width:14px;height:14px;margin-inline-end:8px;border:2px solid;border-inline-end-color:transparent;border-radius:50%;vertical-align:-2px;animation:turn .8s linear infinite}
+button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
+@keyframes turn{to{transform:rotate(1turn)}}
 #toast button{white-space:nowrap;flex:none;text-decoration:underline;font-weight:700}
 </style></head><body>
 <main>
@@ -135,7 +141,7 @@ dialog img{width:100%;border-radius:14px;display:block}
   <div><label for="note">은혜받은 한 구절이나 한마디 (안 적어도 됩니다)</label><textarea id="note" maxlength="500"></textarea></div>
   <p class="field" id="msg" style="white-space:pre-wrap"></p>
   <div class="row"><button class="main" id="send">단톡방에 보내기</button><button class="line" id="copy">메시지 복사</button></div>
-  <button class="line" id="postit">함께 화면에도 나누기</button>
+  <button class="line" id="postit" data-busy="올리는 중">함께 화면에도 나누기</button>
  </div>
 </section>
 
@@ -153,10 +159,10 @@ dialog img{width:100%;border-radius:14px;display:block}
   <div id="track"><div id="flag"><span></span></div><div id="goal"><span>결승선</span></div><div id="lanes"></div></div>
   <p class="small">순위는 매기지 않습니다. 선수를 누르면 누구인지 보고 다독일 수 있습니다.</p>
   <div id="cols" style="margin-top:34px">
-   <div class="stack"><h2>다독임이 필요한 분</h2><div id="care"></div><div class="row"><button class="line" id="refresh">새로고침</button><button class="line" id="edit" hidden>내 선수와 이름 설정</button></div></div>
+   <div class="stack"><h2>다독임이 필요한 분</h2><div id="care"></div><div class="row"><button class="line" id="refresh" data-busy="불러오는 중">새로고침</button><button class="line" id="edit" hidden>내 선수와 이름 설정</button></div></div>
    <div class="stack"><h2>나눔과 응원</h2>
     <div><label for="say">나누고 싶은 말씀이나 응원 한마디</label><textarea id="say" maxlength="500"></textarea><p class="small">참여자 모두에게 보입니다. 다른 분의 건강이나 가정 형편처럼 사적인 이야기는 그분의 허락 없이 적지 말아 주세요.</p></div>
-    <button class="main" id="sayb">나누기</button><div id="posts"></div></div>
+    <button class="main" id="sayb" data-busy="올리는 중">나누기</button><div id="posts"></div></div>
   </div>
  </div>
  <div id="join" class="stack" style="max-width:560px;margin-top:44px">
@@ -171,7 +177,7 @@ dialog img{width:100%;border-radius:14px;display:block}
    <label class="chk"><input type="checkbox" id="agree"><span>신앙을 드러낼 수 있는 나의 읽기 기록과 이름(별명), 나눈 글을 위와 같이 저장하고 보여 주는 데 명시적으로 동의합니다.</span></label>
    <label class="chk"><input type="checkbox" id="age"><span>만 16세 이상입니다. 16세 미만이라면 부모님이나 보호자가 이 화면을 함께 보고 동의했습니다.</span></label><a class="quiet" href="#privacy" style="display:inline-block;padding-block:10px">개인정보 안내 자세히 보기</a></div>
   <p class="small" id="already">이미 다른 기기에서 참여하셨다면 여기서 새로 참여하지 마세요. 참여한 기기의 "내 기록"에서 "내 기기 연결 링크 복사"를 누르고, 그 링크를 이 기기에서 열어 주세요.</p>
-  <div class="row"><button class="main" id="joinb">참여하기</button><button class="line" id="joinx" hidden>그만두기</button></div>
+  <div class="row"><button class="main" id="joinb" data-busy="저장하는 중">참여하기</button><button class="line" id="joinx" hidden>그만두기</button></div>
  </div>
 </section>
 
@@ -188,7 +194,7 @@ dialog img{width:100%;border-radius:14px;display:block}
  <div id="soloBox" class="field stack"><h3>기록 보관하고 옮기기</h3><p class="small">함께 읽기에 참여하지 않고 혼자 읽으실 때 씁니다. 기록은 이 기기의 브라우저에 저장되어 방문 기록을 지우면 사라질 수 있으니 가끔 옮기기 글을 복사해 두세요.</p>
   <button class="line" id="exp">옮기기 글 복사</button>
   <div><label for="imp">받은 옮기기 글 붙여 넣기</label><textarea id="imp" autocomplete="off"></textarea></div><button class="line" id="impb">기록 불러오기</button></div>
- <div id="leavebox" class="field stack" hidden><h3>함께 읽기에서 나가기</h3><p class="small">이름, 읽은 기록, 나눈 글, 주고받은 다독임이 저장소에서 바로 지워집니다. 이 휴대폰의 기록은 남습니다.</p><button class="line" id="leave">나가기</button></div>
+ <div id="leavebox" class="field stack" hidden><h3>함께 읽기에서 나가기</h3><p class="small">이름, 읽은 기록, 나눈 글, 주고받은 다독임이 저장소에서 바로 지워집니다. 이 휴대폰의 기록은 남습니다.</p><button class="line" id="leave" data-busy="나가는 중">나가기</button></div>
  <p><a class="quiet" href="#privacy">개인정보 안내</a></p>
  <p class="small">성경 본문: 성경전서 개역한글판(1961, 대한성서공회), Berean Standard Bible, Bible in Basic English, OpenVertaling과 OpenWoord(openvertaling.nl). 말씀 그림의 배경: 메트로폴리탄 미술관이 공개한 풍경화(CC0).</p>
 </section>
@@ -222,11 +228,11 @@ dialog img{width:100%;border-radius:14px;display:block}
 </section>
 </main>
 <nav id="tabs"><a href="#today">오늘</a><a href="#plan">읽기표</a><a href="#together">함께</a><a href="#me">내 기록</a></nav>
-<div id="pickbar" hidden><b id="pref"></b><div class="cs" id="cs"></div><div class="row"><button class="line" id="vimg">이미지로</button><button class="line" id="vshare">공유</button><button class="line" id="vcopy">복사</button><button class="line" id="vpost">함께에 나누기</button><button class="quiet" id="vx">닫기</button></div></div>
+<div id="pickbar" hidden><b id="pref"></b><div class="cs" id="cs"></div><div class="row"><button class="line" id="vimg">이미지로</button><button class="line" id="vshare">공유</button><button class="line" id="vcopy">복사</button><button class="line" id="vpost" data-busy="올리는 중">함께에 나누기</button><button class="quiet" id="vx">닫기</button></div></div>
 <dialog id="card" aria-label="말씀 이미지"><div class="stack"><img id="cimg" alt=""><p class="small">저장 버튼이 동작하지 않으면 그림을 길게 눌러 저장해 주세요. 컴퓨터에서는 오른쪽 버튼을 누르면 됩니다.</p><div class="row"><button class="line" id="cbg">다른 배경</button><button class="main" id="csave">저장하거나 공유하기</button></div><button class="quiet" id="cx">닫기</button></div></dialog>
 <dialog id="scene" aria-label="다독이는 장면"><div class="stack"><svg id="sc" class="fig" viewBox="46 14 150 74" style="width:100%;border-radius:14px;overflow:hidden" aria-hidden="true"></svg><p id="ss" style="font-weight:700"></p><p id="sm"></p><button class="main" id="sx">닫기</button></div></dialog>
 <dialog id="mv" aria-label="기기 연결"><div class="stack"><h2>이 기기를 연결할까요?</h2><p id="mvt"></p><button class="main" id="mvy">연결하기</button><button class="quiet" id="mvn">그만두기</button></div></dialog>
-<dialog id="who" aria-label="선수"><div class="stack"><div class="care" style="border:0"><svg class="fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><p><b id="wn"></b><br><span id="ws" class="small"></span></p></div><div id="wc"><h3>다독이는 한마디</h3><div id="wo"></div><div style="margin-top:12px"><label for="wt">직접 적기</label><textarea id="wt" maxlength="200"></textarea></div><div class="row" style="margin-top:12px"><button class="main" id="wsend">앱으로 보내기</button><button class="line" id="wshare">개인 톡으로 보내기</button></div><p class="small" style="margin-top:8px">앱을 한동안 열지 않은 분께는 개인 톡이 더 잘 닿습니다.</p></div><button class="quiet" id="wx">닫기</button></div></dialog>
+<dialog id="who" aria-label="선수"><div class="stack"><div class="care" style="border:0"><svg class="fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><p><b id="wn"></b><br><span id="ws" class="small"></span></p></div><div id="wc"><h3>다독이는 한마디</h3><div id="wo"></div><div style="margin-top:12px"><label for="wt">직접 적기</label><textarea id="wt" maxlength="200"></textarea></div><div class="row" style="margin-top:12px"><button class="main" id="wsend" data-busy="보내는 중">앱으로 보내기</button><button class="line" id="wshare">개인 톡으로 보내기</button></div><p class="small" style="margin-top:8px">앱을 한동안 열지 않은 분께는 개인 톡이 더 잘 닿습니다.</p></div><button class="quiet" id="wx">닫기</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -281,6 +287,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const has = n => st.done[n - 1] === '1', total = s => s.split('1').length - 1;
 let cur = 1, tt;
 const toast = (t, act, fn) => {
+  (document.querySelector('dialog[open]') || document.body).append($('toast')); // 창이 떠 있어도 가리지 않게
   $('toast').textContent = t;
   if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { $('toast').hidden = true; fn(); }; $('toast').append(b); }
   $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, act ? 7000 : 4000);
@@ -298,11 +305,13 @@ const mark = (n, v) => {
 /* 선수. 몸은 선 하나로 그리고 자세만 바꿉니다. */
 const COL = ['#1f6fb2', '#c8332b', '#1e7a4a', '#7a3fa0', '#c46a00', '#0f7f86', '#b32d6b', '#4a4f57'];
 const HAT = ['그대로', '모자', '머리띠', '리본', '안경', '묶은 머리'], HATS = c => ['', `<path d="M-4.9-1.5A5 5 0 0 1 4.9-1.5L9-1" stroke="${c}" stroke-width="2.6"/>`, `<path d="M-4.5-1.6L4.5-1.6M-4.5-1.6l-4-1.5M-4.5-1.6l-4 1.5" stroke="${c}" stroke-width="2"/>`, `<path d="M-1-5l-5-3v6zl5-3v6z" stroke="${c}" stroke-width="1.5" style="fill:${c}"/>`, `<circle cx="2.5" cy="-.5" r="2" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M.5-.5h-5" stroke="${c}" stroke-width="1.4"/>`, `<path d="M-4-2.5q-6 0-6 6M-4.5-1l-2-2.5" stroke="${c}" stroke-width="2.6"/>`];
-const EMO = [['🙏', '아멘'], ['❤️', '사랑해요'], ['💪', '힘내세요'], ['👏', '잘하셨어요'], ['😊', '기뻐요'], ['😢', '함께 울어요']];
-let rx = '';
+const EMO = [['🙏', '아멘'], ['❤️', '사랑해요'], ['💪', '힘내세요'], ['👏', '잘하셨어요'], ['😊', '기뻐요'], ['😢', '함께 울어요'], ['😂', '웃겨요'], ['😆', '재미있어요'], ['🎉', '축하해요'], ['👍', '최고예요'], ['🙌', '할렐루야'], ['🔥', '뜨거워요']];
+let rx = '', line = Promise.resolve();
+const want = new Map(); // 저장을 기다리는 내 반응
+const setMy = (p, k) => { if (p.my === k) return; if (p.my >= 0) p.re[p.my]--; if (k >= 0) p.re[k]++; p.my = k; };
 const react = p => { const id = esc(p.id); if (!p.re) return `<button class="cheer" data-c="${id}" aria-pressed="${!!p.cheered}">응원해요 ${+p.cheers || ''}</button>`;
-  const btn = (k, n) => `<button class="cheer" data-c="${id}" data-e="${k}" aria-pressed="${p.my === k}" aria-label="${EMO[k][1]}${n ? ' ' + n + '명' : ''}"><span class="em">${EMO[k][0]}</span>${n || `<small>${EMO[k][1]}</small>`}</button>`;
-  return `<div class="reacts">${p.re.map((n, k) => +n && EMO[k] ? btn(k, +n) : '').join('')}<button class="cheer" data-o="${id}" aria-expanded="${rx === p.id}">${rx === p.id ? '닫기' : '반응 남기기'}</button></div>${rx === p.id ? `<div class="reacts all">${EMO.map((_, k) => btn(k)).join('')}</div>` : ''}`; };
+  const btn = (k, n) => `<button class="cheer" data-c="${id}" data-e="${k}" aria-pressed="${p.my === k}" aria-label="${EMO[k][1]}${n ? ' ' + n + '명' : ''}"><span class="em">${EMO[k][0]}</span>${n || ''}</button>`;
+  return `<div class="reacts">${p.re.map((n, k) => +n && EMO[k] ? btn(k, +n) : '').join('')}<button class="cheer" data-o="${id}" aria-expanded="${rx === p.id}">${rx === p.id ? '닫기' : '반응 남기기'}</button></div>${rx === p.id ? `<div class="reacts all">${EMO.slice(0, p.re.length).map((_, k) => btn(k)).join('')}</div>` : ''}`; };
 const STATE = [['run', '가볍게 달리고 있습니다'], ['jog', '조금 숨이 찹니다'], ['walk', '지쳐서 걷고 있습니다'], ['kneel', '무릎을 꿇고 숨을 고르고 있습니다'], ['crawl', '기어서라도 가고 있습니다'], ['cheer', '결승선에 도착했습니다'], ['stand', '출발을 기다리고 있습니다'], ['faint', '길 위에 쓰러져 있습니다']];
 const level = (b, idle = 0) => b <= 0 ? 0 : b >= 21 || (b >= 7 && idle >= 14) ? 7 : b < 3 ? 1 : b < 7 ? 2 : b < 14 ? 3 : 4; // 21일 넘게 밀리거나 14일 동안 기록이 없으면 쓰러집니다
 const pose = (s, p) => { // 관절 각도: 아래가 0, 앞쪽이 +
@@ -464,7 +473,7 @@ const drawWorld = M => {
   for (const [n, b] of first) if (n <= end) s += `<div class="sign" style="left:${HOME + (n - .5) * PX}px">${b[0]}${b.length > 1 ? ` 외 ${b.length - 1}권` : ''}</div>`;
   s += `<div class="gate" style="left:${HOME}px"><b>출발</b></div>` + (d ? `<div class="gate" style="left:${HOME + d * PX}px;width:4px;background:var(--lit);top:128px"><b>${LIVE ? '오늘' : '예시 날짜'}</b></div>` : '') + (end === N ? `<div class="gate" style="left:${HOME + N * PX + 6}px"><b>결승선 42.195km</b></div>` : '');
   $('world').style.width = HOME + end * PX + (end === N ? 260 : 30) + 'px';
-  $('world').innerHTML = s + M.map((m, i) => `<button class="rn${m.me ? ' me' : ''}" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(m.name || '이름 숨김')}${m.pats ? ` ♥${+m.pats}` : ''}</span></button>`).join('');
+  $('world').innerHTML = s + M.map((m, i) => `<button class="rn${m.me ? ' me' : ''}" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(m.name || '이름 숨김')}${m.me && m.pats ? ` ♥${+m.pats}` : ''}</span></button>`).join('');
 };
 const place = t => { // 선수들을 t 날짜의 자리로
   if (mode === 'road') { crowd(t, !!clock); if (clock) see(LN.some(l => l.m.me) ? mePos() : HOME + sched(t + 1, 0, N) * PX); return; }
@@ -483,7 +492,7 @@ const drawTrack = () => {
   const road = mode === 'road'; $('scroll').hidden = !road; $('track').hidden = $('range').hidden = road; $('find').hidden = !road; $('rl').hidden = road;
   document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.w === 'road') === road));
   if (road) drawWorld(M); else $('world').innerHTML = '';
-  $('lanes').innerHTML = road ? '' : M.map((m, i) => `<button class="lane" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(calls(m))}${m.me ? ' (나)' : ''} ${count(parse(m.log), now, p.a, p.b)}일${m.pats ? ` <span style="color:var(--sun)" aria-label="다독임 ${+m.pats}번">♥${+m.pats}</span>` : ''}</span></button>`).join('');
+  $('lanes').innerHTML = road ? '' : M.map((m, i) => `<button class="lane" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm">${esc(calls(m))}${m.me ? ' (나)' : ''} ${count(parse(m.log), now, p.a, p.b)}일${m.me && m.pats ? ` <span style="color:var(--sun)" aria-label="다독임 ${+m.pats}번">♥${+m.pats}</span>` : ''}</span></button>`).join('');
   eye.disconnect(); LN = [...(road ? $('world').querySelectorAll('.rn') : $('lanes').children)].map((e, i) => { const svg = e.querySelector('svg'), L = parse(M[i].log, M[i].since); eye.observe(svg); return { e, m: M[i], L, svg, nm: e.querySelector('.nm'), o: put(svg, M[i].av, 'stand') }; });
   place(now); if (road && !seen1) requestAnimationFrame(() => { see(mePos()); seen1 = $('scroll').clientWidth > 0; });
 };
@@ -508,7 +517,8 @@ const drawGroup = () => {
   const T = gstart() ? G.members.map(m => ({ m, s: tired(parse(m.log, m.since), now) })).filter(x => x.s >= 2 && !x.m.me).sort((x, y) => y.s - x.s) : [];
   $('care').innerHTML = T.length ? T.map(({ m, s }) => `<div class="care"><svg class="fig" viewBox="-26 -50 52 54" style="--fig:currentColor" aria-hidden="true"></svg><p><b>${esc(calls(m))}</b><br><span class="small">${STATE[s][1]}</span></p><button class="line" style="width:auto" data-w="${esc(m.id)}">다독이기</button></div>`).join('') : `<p class="small">${gstart() ? '지금은 모두 잘 달리고 있습니다.' : '출발한 뒤에 지친 분이 있으면 여기에 보입니다.'}</p>`;
   [...$('care').querySelectorAll('svg')].forEach((s, i) => put(s, T[i].m.av, STATE[T[i].s][0]));
-  $('posts').innerHTML = G.posts.length ? G.posts.map(p => `<div class="post"><span class="small">${esc(p.name || '함께 달리는 분')}, ${+p.day}일차</span><p>${esc(p.text)}</p>${react(p)}${p.mine ? `<button class="quiet small" data-x="${esc(p.id)}">지우기</button>` : ''}</div>`).join('') : '<p class="small">아직 나눈 글이 없습니다. 첫 응원을 남겨 보세요.</p>';
+  G.posts.forEach(p => { const w = p.re && want.get(p.id); if (w) setMy(p, w.k); });
+  $('posts').innerHTML = G.posts.length ? G.posts.map(p => `<div class="post"><span class="small">${esc(p.name || '함께 달리는 분')}, ${+p.day}일차</span><p>${esc(p.text)}</p>${react(p)}${p.mine ? `<button class="quiet small" data-x="${esc(p.id)}" data-busy="지우는 중">지우기</button>` : ''}</div>`).join('') : '<p class="small">아직 나눈 글이 없습니다. 첫 응원을 남겨 보세요.</p>';
 };
 /* 선수 카드와 다독이기 */
 const SAY = ['기다리고 있어요. 오늘 한 장부터 같이 읽어요.', '쉬어 가도 괜찮아요. 함께라서 든든합니다.', '밀린 날은 천천히, 오늘 분량부터 다시 시작해요.', '기도하고 있습니다. 힘내세요!'];
@@ -560,7 +570,11 @@ const sync = async () => {
   catch (e) { err = e.message; if (e.known === 'gone') { st.me = null; st.base = ''; keep(); } }
   busy = false; if (st.log !== was) draw(); else { drawGroup(); drawToday(); }
 };
-const act = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } btn.disabled = false; };
+const act = async (btn, fn) => {
+  if (btn.disabled) return; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  const k = setTimeout(() => btn.isConnected && toast('조금 더 걸리고 있습니다. 다시 누르지 않으셔도 됩니다.'), 6000);
+  try { await fn(); } catch (e) { toast(e.message); } clearTimeout(k); btn.disabled = false; btn.removeAttribute('aria-busy');
+};
 $('joinb').onclick = e => act(e.target, async () => {
   const name = $('name').value.trim(), hide = !!$('hide').value, code = editing ? st.me.code : (room || $('room').value.trim());
   if (!name) return toast('이름이나 별명을 적어 주세요.'); if (LIVE && !code) return toast('참여 코드를 적어 주세요.'); if (!editing && !$('agree').checked) return toast('개인정보 안내를 읽고 동의해 주세요.'); if (!editing && !$('age').checked) return toast('만 16세 이상인지, 또는 보호자가 동의했는지 표시해 주세요.');
@@ -574,10 +588,15 @@ $('postit').onclick = e => act(e.target, () => post($('note').value.trim(), cur)
 $('posts').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.o) { rx = rx === d.o ? '' : d.o; drawGroup(); return [...document.querySelectorAll('[data-o]')].find(x => x.dataset.o === d.o)?.focus(); }
-  if (!GROUP_URL) { const p = G.posts.find(p => p.id === d.c), k = +d.e; if (p.my >= 0) p.re[p.my]--; p.my = p.my === k ? -1 : k; if (p.my >= 0) p.re[k]++; rx = ''; return drawGroup(); }
+  const p = d.e && G.posts.find(p => p.id === d.c);
+  if (p?.re) { /* 화면을 먼저 바꾸고, 저장은 누른 차례대로 뒤에서 합니다. */
+    const k = p.my === +d.e ? -1 : +d.e, w = want.get(p.id), o = w ? w.o : p.my; rx = ''; setMy(p, k);
+    if (GROUP_URL) { want.set(p.id, { k, o, n: (w?.n || 0) + 1 }); line = line.then(async () => { try { await call('cheer', { post: d.c, e: +d.e }); } catch (e) { want.delete(d.c); const x = G?.posts.find(p => p.id === d.c); if (x) setMy(x, o); toast('반응을 남기지 못했습니다. ' + e.message); return sync(); } const x = want.get(d.c); if (x && !--x.n) want.delete(d.c); drawGroup(); }); }
+    return drawGroup();
+  }
   act(b, async () => { await call(d.c ? 'cheer' : 'unpost', d.c ? { post: d.c, ...(d.e && { e: +d.e }) } : { post: d.x }); rx = ''; drawGroup(); });
 };
-$('refresh').onclick = () => GROUP_URL ? sync() : toast('미리보기에서는 예시만 보입니다.');
+$('refresh').onclick = e => GROUP_URL ? act(e.target, async () => { await sync(); if (!err) toast('새로 불러왔습니다.'); }) : toast('미리보기에서는 예시만 보입니다.');
 let sure = 0;
 $('leave').onclick = e => { if (Date.now() - sure > 6000) { sure = Date.now(); return toast('정말 나가시려면 한 번 더 눌러 주세요.'); } act(e.target, async () => { if (LIVE) await call('leave'); st.me = null; st.base = ''; st.dirty = false; G = null; keep(); draw(); toast('함께 읽기에서 나왔습니다.'); }); };
 /* 보내기 */

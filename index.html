@@ -93,6 +93,7 @@ dialog img{width:100%;border-radius:14px;display:block}
 .prose h3{margin-top:26px}.prose p,.prose li{margin-top:8px}.prose ul{margin:0;padding-inline-start:22px}
 .post{padding:14px 0;border-top:1px solid var(--line)}.post p{white-space:pre-wrap;margin:3px 0 4px}
 .cheer{padding:4px 14px;min-height:44px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--soft);font-size:15px}
+.reacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.reacts.all{display:grid;grid-template-columns:repeat(3,1fr)}.reacts .cheer{display:inline-flex;align-items:center;justify-content:center;gap:6px}.em{font-size:20px;line-height:1}.reacts.all .cheer{flex-direction:column;gap:4px;padding:8px 4px;border-radius:14px}
 .cheer[aria-pressed=true]{background:var(--pine);color:var(--on);box-shadow:none}
 /* 본문 */
 #read{max-width:700px;margin:auto}
@@ -194,7 +195,7 @@ dialog img{width:100%;border-radius:14px;display:block}
  <h3>내 휴대폰에만 남는 것</h3>
  <p>읽은 날, 하이라이트, 글자 크기와 번역본 설정은 이 휴대폰의 브라우저에 저장됩니다. 말씀 그림도 휴대폰 안에서 만듭니다.</p>
  <h3>함께 읽기에 참여하면 저장되는 것</h3>
- <ul><li>이름 또는 별명, 이름 공개 여부, 고른 선수 모양</li><li>몇 일차를 어느 날짜에 완료로 표시했는지</li><li>나눔 글, 응원, 다독임 메시지와 보낸 시각</li><li>동의한 시각, 기기를 구분하는 무작위 번호</li></ul>
+ <ul><li>이름 또는 별명, 이름 공개 여부, 고른 선수 모양</li><li>몇 일차를 어느 날짜에 완료로 표시했는지</li><li>나눔 글과 보낸 시각, 글에 남긴 이모티콘 반응, 다독임 메시지와 보낸 시각</li><li>동의한 시각, 기기를 구분하는 무작위 번호</li></ul>
  <p>전화번호, 이메일, 주소, 위치는 묻지도 저장하지도 않습니다.</p>
  <h3>왜 저장하나요</h3>
  <p>모두가 빠짐없이 통독을 마치도록 서로의 진도를 보고 응원하기 위해서입니다. 광고나 다른 목적으로 쓰지 않습니다. 성경 읽기 기록은 신앙을 드러낼 수 있는 민감한 정보라서, 참여하시기 전에 따로 동의를 받습니다. 법적 근거는 여러분의 명시적 동의(유럽 개인정보보호법 GDPR 제6조 1항 a, 제9조 2항 a)입니다. 기록으로 사람을 자동 평가하거나 판단하지 않습니다.</p>
@@ -290,6 +291,11 @@ const mark = (n, v) => {
 /* 선수. 몸은 선 하나로 그리고 자세만 바꿉니다. */
 const COL = ['#1f6fb2', '#c8332b', '#1e7a4a', '#7a3fa0', '#c46a00', '#0f7f86', '#b32d6b', '#4a4f57'];
 const HAT = ['그대로', '모자', '머리띠', '리본', '안경', '묶은 머리'], HATS = c => ['', `<path d="M-4.9-1.5A5 5 0 0 1 4.9-1.5L9-1" stroke="${c}" stroke-width="2.6"/>`, `<path d="M-4.5-1.6L4.5-1.6M-4.5-1.6l-4-1.5M-4.5-1.6l-4 1.5" stroke="${c}" stroke-width="2"/>`, `<path d="M-1-5l-5-3v6zl5-3v6z" stroke="${c}" stroke-width="1.5" style="fill:${c}"/>`, `<circle cx="2.5" cy="-.5" r="2" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M.5-.5h-5" stroke="${c}" stroke-width="1.4"/>`, `<path d="M-4-2.5q-6 0-6 6M-4.5-1l-2-2.5" stroke="${c}" stroke-width="2.6"/>`];
+const EMO = [['🙏', '아멘'], ['❤️', '사랑해요'], ['💪', '힘내세요'], ['👏', '잘하셨어요'], ['😊', '기뻐요'], ['😢', '함께 울어요']];
+let rx = '';
+const react = p => { const id = esc(p.id); if (!p.re) return `<button class="cheer" data-c="${id}" aria-pressed="${!!p.cheered}">응원해요 ${+p.cheers || ''}</button>`;
+  const btn = (k, n) => `<button class="cheer" data-c="${id}" data-e="${k}" aria-pressed="${p.my === k}" aria-label="${EMO[k][1]}${n ? ' ' + n + '명' : ''}"><span class="em">${EMO[k][0]}</span>${n || `<small>${EMO[k][1]}</small>`}</button>`;
+  return `<div class="reacts">${p.re.map((n, k) => +n && EMO[k] ? btn(k, +n) : '').join('')}<button class="cheer" data-o="${id}" aria-expanded="${rx === p.id}">${rx === p.id ? '닫기' : '반응 남기기'}</button></div>${rx === p.id ? `<div class="reacts all">${EMO.map((_, k) => btn(k)).join('')}</div>` : ''}`; };
 const STATE = [['run', '가볍게 달리고 있습니다'], ['jog', '조금 숨이 찹니다'], ['walk', '지쳐서 걷고 있습니다'], ['kneel', '무릎을 꿇고 숨을 고르고 있습니다'], ['crawl', '기어서라도 가고 있습니다'], ['cheer', '결승선에 도착했습니다'], ['stand', '출발을 기다리고 있습니다'], ['faint', '길 위에 쓰러져 있습니다']];
 const level = (b, idle = 0) => b <= 0 ? 0 : b >= 21 || (b >= 7 && idle >= 14) ? 7 : b < 3 ? 1 : b < 7 ? 2 : b < 14 ? 3 : 4; // 21일 넘게 밀리거나 14일 동안 기록이 없으면 쓰러집니다
 const pose = (s, p) => { // 관절 각도: 아래가 0, 앞쪽이 +
@@ -420,7 +426,7 @@ const demo = () => {
   const mk = (i, name, av, f, x = {}) => ({ id: 'd' + i, name, av, log: DATES.map((_, k) => { const v = k < DEMO + 6 ? f(k) : 0; return b36(v && v <= DI[DEMO - 1] ? v : 0); }).join(''), pats: 0, ...x });
   const D = k => DI[k];
   return { pats: [], members: [mk(1, '예시 하나', '01', D), mk(2, '예시 둘', '15', k => D(k) + k % 3), mk(3, '예시 셋', '23', k => k < 45 ? D(k) : 0, { pats: 2 }), mk(4, '예시 넷', '34', k => k < 56 ? D(k) + 1 : 0), mk(5, '', '', k => k < 28 ? D(k) + (k >> 2) : 0, { hide: true }), mk(6, '예시 여섯', '42', k => k < 20 ? D(k) : k < 52 ? D(k) + 12 : 0), mk(7, '예시 일곱', '50', k => Math.max(1, D(k) - 5)), mk(8, '예시 여덟', '61', k => k < 59 ? D(k) : 0), mk(9, '예시 아홉', '72', D), mk(10, '예시 열', '03', k => D(k) + 1), mk(11, '예시 열하나', '14', k => k < 44 ? D(k) + 14 : 0), mk(12, '예시 열둘', '25', D)],
-    posts: [{ id: '1', day: 60, name: '예시 둘', text: '오늘 분량 다 읽었습니다. 모두 힘내세요!', cheers: 3 }, { id: '2', day: 59, name: '예시 넷', text: '며칠 쉬었지만 오늘 다시 시작합니다.', cheers: 4, cheered: true }] };
+    posts: [{ id: '1', day: 60, name: '예시 둘', text: '오늘 분량 다 읽었습니다. 모두 힘내세요!', re: [1, 0, 2, 0, 0, 0], my: -1 }, { id: '2', day: 59, name: '예시 넷', text: '며칠 쉬었지만 오늘 다시 시작합니다.', re: [2, 1, 1, 0, 0, 0], my: 0 }] };
 };
 const LIVE = !!GROUP_URL, gnow = () => LIVE ? idx(midnight()) : DI[DEMO - 1], gstart = () => !LIVE || started();
 const calls = m => m.name || '이름 없는 선수';
@@ -495,7 +501,7 @@ const drawGroup = () => {
   const T = gstart() ? G.members.map(m => ({ m, s: tired(parse(m.log, m.since), now) })).filter(x => x.s >= 2 && !x.m.me).sort((x, y) => y.s - x.s) : [];
   $('care').innerHTML = T.length ? T.map(({ m, s }) => `<div class="care"><svg class="fig" viewBox="-26 -50 52 54" style="--fig:currentColor" aria-hidden="true"></svg><p><b>${esc(calls(m))}</b><br><span class="small">${STATE[s][1]}</span></p><button class="line" style="width:auto" data-w="${esc(m.id)}">다독이기</button></div>`).join('') : `<p class="small">${gstart() ? '지금은 모두 잘 달리고 있습니다.' : '출발한 뒤에 지친 분이 있으면 여기에 보입니다.'}</p>`;
   [...$('care').querySelectorAll('svg')].forEach((s, i) => put(s, T[i].m.av, STATE[T[i].s][0]));
-  $('posts').innerHTML = G.posts.length ? G.posts.map(p => `<div class="post"><span class="small">${esc(p.name || '함께 달리는 분')}, ${+p.day}일차</span><p>${esc(p.text)}</p><button class="cheer" data-c="${esc(p.id)}" aria-pressed="${!!p.cheered}">응원해요 ${+p.cheers || ''}</button>${p.mine ? `<button class="quiet small" data-x="${esc(p.id)}">지우기</button>` : ''}</div>`).join('') : '<p class="small">아직 나눈 글이 없습니다. 첫 응원을 남겨 보세요.</p>';
+  $('posts').innerHTML = G.posts.length ? G.posts.map(p => `<div class="post"><span class="small">${esc(p.name || '함께 달리는 분')}, ${+p.day}일차</span><p>${esc(p.text)}</p>${react(p)}${p.mine ? `<button class="quiet small" data-x="${esc(p.id)}">지우기</button>` : ''}</div>`).join('') : '<p class="small">아직 나눈 글이 없습니다. 첫 응원을 남겨 보세요.</p>';
 };
 /* 선수 카드와 다독이기 */
 const SAY = ['기다리고 있어요. 오늘 한 장부터 같이 읽어요.', '쉬어 가도 괜찮아요. 함께라서 든든합니다.', '밀린 날은 천천히, 오늘 분량부터 다시 시작해요.', '기도하고 있습니다. 힘내세요!'];
@@ -551,8 +557,12 @@ $('joinb').onclick = e => act(e.target, async () => {
 const post = async (text, day) => { if (!text) return toast('나눌 글을 적어 주세요.'); if (!GROUP_URL) return toast('미리보기라서 글은 저장되지 않습니다.'); await call('post', { text, day }); drawGroup(); toast('함께 화면에 나눴습니다.'); return true; };
 $('sayb').onclick = e => act(e.target, async () => { if (await post($('say').value.trim(), Math.max(1, due()))) $('say').value = ''; });
 $('postit').onclick = e => act(e.target, () => post($('note').value.trim(), cur));
-$('posts').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (!GROUP_URL) { const p = G.posts.find(p => p.id === b.dataset.c); p.cheered = !p.cheered; p.cheers += p.cheered ? 1 : -1; return drawGroup(); }
-  act(b, async () => { await call(b.dataset.c ? 'cheer' : 'unpost', { post: b.dataset.c || b.dataset.x }); drawGroup(); }); };
+$('posts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.o) { rx = rx === d.o ? '' : d.o; drawGroup(); return [...document.querySelectorAll('[data-o]')].find(x => x.dataset.o === d.o)?.focus(); }
+  if (!GROUP_URL) { const p = G.posts.find(p => p.id === d.c), k = +d.e; if (p.my >= 0) p.re[p.my]--; p.my = p.my === k ? -1 : k; if (p.my >= 0) p.re[k]++; rx = ''; return drawGroup(); }
+  act(b, async () => { await call(d.c ? 'cheer' : 'unpost', d.c ? { post: d.c, ...(d.e && { e: +d.e }) } : { post: d.x }); rx = ''; drawGroup(); });
+};
 $('refresh').onclick = () => GROUP_URL ? sync() : toast('미리보기에서는 예시만 보입니다.');
 let sure = 0;
 $('leave').onclick = e => { if (Date.now() - sure > 6000) { sure = Date.now(); return toast('정말 나가시려면 한 번 더 눌러 주세요.'); } act(e.target, async () => { if (LIVE) await call('leave'); st.me = null; st.dirty = false; G = null; keep(); draw(); toast('함께 읽기에서 나왔습니다.'); }); };

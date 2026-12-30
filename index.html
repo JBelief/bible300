@@ -294,7 +294,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
 /* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
 const APP_URL = "https://jbelief.github.io/bible300/";
-const BUILD = "49ea3c4ce4"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
+const BUILD = "d19eed8898"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
 /* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
 const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
 const PLAN = {
@@ -417,7 +417,7 @@ const pose = (s, p) => { // 관절 각도: 아래가 0, 앞쪽이 +
     : s[0] === 'w' ? warm(+s[1], p, S)
     : { y: -18, lean: .03 * S, L: [[.12, .06], [-.12, -.06]], A: [[.25, .4], [-.2, -.05]] };
 };
-const ACTS = { run: ['back', 'wave', 'spin', 'leap', 'sprint'], jog: ['wipe', 'wave'], walk: ['puff', 'wipe'] }, DUR = { back: 3.6, wave: 2.6, spin: 1, leap: 1, sprint: 2.6, wipe: 2.2, puff: 3.4, water: 5 }, RATE = { run: 12, jog: 7.5, walk: 3.2, kneel: 2.2, crawl: 2.6, faint: 1.4, cheer: 8, stand: 1.5, w0: 2.2, w1: 2.6, w2: 5.5, w3: 3.4, w4: 1.7 }, DROOP = { walk: .5, kneel: .55, crawl: .2 };
+const ACTS = { run: ['back', 'wave', 'spin', 'leap', 'sprint'], jog: ['wipe', 'wave'], walk: ['clap', 'clap', 'puff', 'wipe'] }, DUR = { back: 3.6, wave: 2.6, spin: 1, leap: 1, sprint: 2.6, wipe: 2.2, puff: 3.4, clap: 7, water: 6 }, RATE = { run: 12, jog: 7.5, walk: 3.2, kneel: 2.2, crawl: 2.6, faint: 1.4, cheer: 8, stand: 1.5, w0: 2.2, w1: 2.6, w2: 5.5, w3: 3.4, w4: 1.7 }, DROOP = { walk: .5, kneel: .55, crawl: .2 };
 const ramp = (t, a, b) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 const perform = (o, s, dt) => {
   const P = { droop: DROOP[s] || 0, ...pose(s, o.ph) }, l = ACTS[s]; if (!o.fun || !l) { o.a = null; return P; }
@@ -432,9 +432,11 @@ const perform = (o, s, dt) => {
   if (k === 'sprint') { o.ph += .55 * RATE[s] * dt; return { ...to({ lean: .42 }), dash: e }; }
   if (k === 'wipe') return to({ A: [[1.85, 3.75 + .22 * Math.sin(t * 10)], P.A[1]] });
   if (k === 'puff') return to({ y: -16.6, lean: .82 + .06 * Math.sin(t * 6), droop: .35, L: [[.5, -.25], [.12, -.45]], A: [[.12, .3], [-.05, .15]] });
-  /* 물통: 앞에서 내민 손에서 받아(1초), 고개를 들고 마신 뒤 내려놓습니다. */
-  const g = ramp(t, .2, .9) * (1 - ramp(t, 1.2, 1.9)), d = ramp(t, 1.3, 1.9) * (1 - ramp(t, 4, 4.6)), J = mix(P, { droop: 0, ...pose(s === 'walk' ? 'walk' : 'jog', o.ph) }, e), R = mix(J, { ...J, A: [[1.5, 1.6], J.A[1]] }, g);
-  return { ...mix(R, { ...R, lean: .06, droop: -.34, A: [[1.8, 3.3 + .05 * Math.sin(t * 9)], R.A[1]] }, d), give: t < 2 ? ramp(t, 0, .8) * (1 - ramp(t, 1.25, 1.95)) : 0, held: t > 1.1 ? 1 - ramp(t, 4.3, 4.7) : 0, sip: d };
+  if (k === 'clap') { o.ph += .7 * RATE[s] * dt; const c = Math.sin(o.ph), a = .2 + 1.3 * c; return { ...to({ lean: .1, droop: .08, A: [[a, a + .16], [a - .1, a + .06]] }), clap: e > .9 && Math.abs(c) > .9 ? Math.sign(c) : 0 }; }
+  /* 물통: 앞에서 날아온 것을 받아(1초) 한 모금 마시고, 머리 위에 부은 뒤 뒤로 던집니다. */
+  const J = mix(P, { droop: 0, ...pose(s === 'walk' ? 'walk' : 'jog', o.ph) }, e), via = (q, x, k) => mix(q, { ...q, ...x }, k), B = J.A[1];
+  let q = via(J, { A: [[1.55, 1.75], B] }, ramp(t, .25, .85)); q = via(q, { lean: .06, droop: -.34, A: [[1.8, 3.3], B] }, ramp(t, 1.2, 1.7)); q = via(q, { lean: .05, droop: -.12, A: [[2.6, 3.2 + .06 * Math.sin(t * 16)], B] }, ramp(t, 2.6, 3.1)); q = via(q, { lean: .16, droop: 0, A: [[4.1, 4.3], B] }, ramp(t, 4.7, 5)); q = via(q, { lean: J.lean, droop: 0, A: [[J.A[0][0] + 2 * Math.PI, J.A[0][1] + 2 * Math.PI], B] }, ramp(t, 5.05, 5.6));
+  return { ...q, bt: t };
 };
 /* 한 주의 첫 분량(1일차와 월요일)을 마친 자리에는 물이 있습니다. */
 const WATER = new Set(DATES.map((d, i) => !i || d.getDay() === 1 ? i + 1 : 0).filter(Boolean));
@@ -466,11 +468,15 @@ const figure = (svg, av, state) => {
     if (fit === 4) { const [m, n] = legsAt.map(([n]) => at(H, n, .78)), [l, r] = m[0] < n[0] ? [m, n] : [n, m]; const sk = line(at(H, T, .3), [l[0] - 2.6 * cs, l[1]], [r[0] + 2.6 * cs, r[1]]) + 'Z'; set('k', sk); set('K', sk); }
     const droop = q.droop ?? (DROOP[s] || 0); Q.h.setAttribute('transform', `translate(${nx + 6.5 * Math.sin(q.lean + droop)} ${ny - 6.5 * Math.cos(q.lean + droop)}) rotate(${droop * 50})`);
     const tired = { jog: 1, walk: 2, kneel: 2 }[s] || 0, k = (o.ph * .16) % 1;
-    Q.s.innerHTML = Array.from({ length: tired }, (_, i) => { const u = (k + i * .5) % 1; return `<circle cx="${z(nx - 6 - 5 * u - i)}" cy="${z(ny - 9 + 9 * u)}" r="1.5" opacity="${(1 - u).toFixed(2)}"/>`; }).join('') + (s === 'run' && !o.fix && !(q.f < .9) && !q.air && !q.held ? [0, 1, 2].map(i => { const u = (o.ph * .13 + i / 3) % 1; return `<circle cx="${z(-9 - 11 * u - 3 * (q.dash || 0))}" cy="${z(-.5 - 4 * u)}" r="${z(1 + 1.7 * u + (q.dash || 0))}" opacity="${(.6 * (1 - u)).toFixed(2)}" style="fill:var(--chalk)"/>`; }).join('') : '') + (q.dash > .3 ? `<path d="M-15-34h-8M-17-26h-9M-15-18h-7" stroke="var(--chalk)" stroke-width="1.3" opacity="${(.8 * q.dash).toFixed(2)}"/>` : '');
+    Q.s.innerHTML = Array.from({ length: tired }, (_, i) => { const u = (k + i * .5) % 1; return `<circle cx="${z(nx - 6 - 5 * u - i)}" cy="${z(ny - 9 + 9 * u)}" r="1.5" opacity="${(1 - u).toFixed(2)}"/>`; }).join('') + (s === 'run' && !o.fix && !(q.f < .9) && !q.air && !q.bt ? [0, 1, 2].map(i => { const u = (o.ph * .13 + i / 3) % 1; return `<circle cx="${z(-9 - 11 * u - 3 * (q.dash || 0))}" cy="${z(-.5 - 4 * u)}" r="${z(1 + 1.7 * u + (q.dash || 0))}" opacity="${(.6 * (1 - u)).toFixed(2)}" style="fill:var(--chalk)"/>`; }).join('') : '') + (q.dash > .3 ? `<path d="M-15-34h-8M-17-26h-9M-15-18h-7" stroke="var(--chalk)" stroke-width="1.3" opacity="${(.8 * q.dash).toFixed(2)}"/>` : '');
     const f = q.f ?? 1; if (f !== o.f) { o.f = f; Q.W.setAttribute('transform', `scale(${(Math.abs(f) < .08 ? .08 : f).toFixed(2)} 1)`); }
-    const give = q.give || 0, held = q.held || 0; if (give || held || o.wet) { o.wet = give || held; const [x, y] = o.hand, hx = 30 - 17 * give;
-      Q.g.innerHTML = give > .02 ? `<path d="M${z(hx + 16)}-27L${z(hx + 1)}-30" stroke="var(--fig)" stroke-width="2.6"/><path d="M${z(hx + 16)}-27L${z(hx + 8)}-28.6" stroke="#2f8f57" stroke-width="4.2"/>${held ? '' : `<g transform="translate(${z(hx)} -31)">${BOTTLE}</g>`}` : '';
-      Q.w.innerHTML = held ? `<g opacity="${held.toFixed(2)}" transform="translate(${z(x)} ${z(y)}) rotate(${(-115 * (q.sip || 0)).toFixed(0)})">${BOTTLE}</g>` : ''; }
+    if (q.bt || q.clap || o.wet) { o.wet = q.bt || q.clap; const b = q.bt || 0, [x, y] = o.hand, box = (x, y, a, p = 1) => `<g opacity="${p.toFixed(2)}" transform="translate(${z(x)} ${z(y)}) rotate(${a.toFixed(0)})">${BOTTLE}</g>`; let w = '', g = '';
+      if (b && b < .95) { const u = b / .95; g = box(x + 1 + 52 * (1 - u), y - 34 * (1 - u) * (.35 + u * 1.6), 540 * (1 - u)); }
+      else if (b && b < 4.95) { const m = ramp(b, 1.2, 1.7), h = ramp(b, 2.6, 3.1), c = ramp(b, 4.7, 4.95); w = box(x + h, y - 4 * h, -115 * m - 50 * h - 60 * c); }
+      else if (b) { const u = (b - 4.95) / 1; o.off ||= [x, y]; g = u < 1 ? box(o.off[0] - 62 * u, o.off[1] - 40 * u + 74 * u * u, -225 - 620 * u, 1 - ramp(u, .75, 1)) : ''; } if (!(b >= 4.95)) o.off = null;
+      if (b > 3 && b < 5.3) { const a = ramp(b, 3, 3.2) * (1 - ramp(b, 4.7, 5.3)); g += Array.from({ length: 14 }, (_, i) => { const u = (b * 1.7 + i / 14) % 1, d = (i % 2 ? 1 : -1) * (2 + i % 5) * 1.5; return `<circle cx="${z(nx + 1 + d * Math.min(1, u * 2.2) - 5 * u)}" cy="${z(ny - 13 + 40 * u * u + 2 * u)}" r="${z(2.1 - .6 * u)}" style="fill:#2a86d8" opacity="${(a * (1 - u * .7)).toFixed(2)}"/>`; }).join(''); }
+      if (q.clap) g += `<path d="${q.clap > 0 ? `M${z(x + 3)} ${z(y - 3)}l3-3M${z(x + 4)} ${z(y)}h4M${z(x + 3)} ${z(y + 3)}l3 3` : `M${z(x - 3)} ${z(y - 3)}l-3-3M${z(x - 4)} ${z(y)}h-4M${z(x - 3)} ${z(y + 3)}l-3 3`}" stroke="var(--sun)" stroke-width="1.6"/>`;
+      Q.w.innerHTML = w; Q.g.innerHTML = g; }
   };
   o.draw(0); return o;
 };

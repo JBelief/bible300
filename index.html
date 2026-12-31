@@ -127,7 +127,7 @@ dialog img{width:100%;border-radius:14px;display:block}
 /* 본문 */
 #read{max-width:700px;margin:auto}
 #bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:6px max(8px,2vw);z-index:2}
-#bar button{padding-inline:9px;flex:none}#bar select{flex:0 1 230px;border:0;font-weight:700;padding-inline:4px}#bar .sp{flex:1}
+#bar button{padding-inline:9px;flex:none}#bar select{flex:0 1 230px;border:0;font-weight:700;padding-inline:4px}#bar .sp{flex:1}#spk svg{display:block}#spk{color:var(--pine)}
 #text{font-size:calc(19px*var(--fs,1));line-height:1.85}
 #text h2{margin:38px 0 14px;font-size:1.35em}#text p{margin:0 0 .45em}
 #text sup{font-size:.62em;color:var(--sun);margin-inline-end:.45em;line-height:0}
@@ -270,7 +270,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 </section>
 
 <section data-v="read" id="read" hidden>
- <div id="top"><div id="bar"><button id="back">닫기</button><select id="ver" aria-label="번역본"></select><span class="sp"></span><button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button></div><div id="chs"></div></div>
+ <div id="top"><div id="bar"><button id="back">닫기</button><select id="ver" aria-label="번역본"></select><span class="sp"></span><button id="spk" hidden></button><button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button></div><div id="chs"></div></div>
  <div class="pad"><p id="rh" class="small"></p><button class="line" id="lsgo" style="margin:8px 0" hidden></button><p class="small" id="lsno" hidden></p><div id="text" aria-live="polite"></div><p style="margin-top:32px"><p class="small" id="rfast">장마다 잠시 머물러 읽으시면 저절로 체크됩니다. 빨리 넘긴 장은 장 끝의 버튼이나 아래 버튼을 눌러 주세요.</p><button class="main" id="rdone">읽기 완료</button><button class="main" id="rgo" hidden>오늘 화면으로 가기</button></p></div>
 </section>
 </main>
@@ -297,7 +297,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
 /* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
 const APP_URL = "https://jbelief.github.io/bible300/";
-const BUILD = "3e5565d54a", BUILT = "2026-12-31T11:08:53Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
+const BUILD = "c5392ab7fa", BUILT = "2026-12-31T11:20:14Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
 /* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
 const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
 const PLAN = {
@@ -1007,16 +1007,17 @@ const cache = {}; let run = 0;
 /* 듣기 */
 const LS = new Audio(), RATES = [1, 1.2, 1.5, .8], say = { have: null, now: null, k: -1, touch: 0 };
 const PLAYI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', STOPI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
+const SPKI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const lsHave = async () => { try { const r = await fetch('audio/have.json', { cache: 'no-cache' }); if (r.ok) say.have = await r.json(); } catch {} lsButton(); };
 const lsOk = () => say.have && cur <= (say.have.days[st.lang] || 0);
-const lsButton = () => { const h = say.have, on = lsOk(); $('lsgo').hidden = !on || !!say.now; $('lsgo').textContent = $L`▶ 듣기 (AI 음성)`; $('vlis').hidden = !on; $('lsno').hidden = !h || on;
+const lsButton = () => { const h = say.have, on = lsOk(); $('lsgo').hidden = !on || !!say.now; const pl = !!say.now && !LS.paused; $('spk').hidden = !on; $('spk').innerHTML = pl ? STOPI : SPKI; $('spk').setAttribute('aria-label', pl ? $L`잠시 멈춤` : $L`듣기`); $('lsgo').textContent = $L`▶ 듣기 (AI 음성)`; $('vlis').hidden = !on; $('lsno').hidden = !h || on;
   if (h && !on) $('lsno').textContent = $L`이 날의 듣기 음성은 준비하고 있습니다.`; };
 const lsName = (n, i) => { const [b, c] = chapters(n)[i], l = VER[st.lang][2]; return PLAN[l][b] + (PLAN.cnt[b] > 1 ? ` ${c + 1}${l === 'ko' ? (b === 18 ? /*ko*/'편' : /*ko*/'장') : ''}` : ''); };
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const lsClear = () => { $('text').querySelector('.say')?.classList.remove('say'); say.k = -1; };
 const lsDraw = () => { const p = say.now, on = !!p && !$('read').hidden; $('ls').hidden = !on; document.body.classList.toggle('lson', on); lsButton(); if (!p) return;
   $('lst').textContent = lsName(p.n, p.i); $('lsx').innerHTML = LS.paused ? PLAYI : STOPI; $('lsx').setAttribute('aria-label', LS.paused ? $L`이어 듣기` : $L`잠시 멈춤`); $('lsr').textContent = (st.rate || 1) + '×'; $('lsv').textContent = st.vo === 'M2' ? $L`남성` : $L`여성`; $('lsn').disabled = p.i + 1 >= chapters(p.n).length; $('lsn').style.opacity = $('lsn').disabled ? .3 : ''; };
-const lsStop = () => { say.now = null; LS.pause(); LS.removeAttribute('src'); lsClear(); lsDraw(); };
+const lsStop = () => { say.was = $('text').querySelector('.say')?.dataset.v; say.now = null; LS.pause(); LS.removeAttribute('src'); lsClear(); lsDraw(); };
 const lsPlay = (n, i, verse = 0) => { // iPhone은 누른 그 순간에 play()를 불러야 소리가 납니다
   const [b, c] = chapters(n)[i], base = say.have.at.find(x => n <= x[0])[1], f = `${base}${st.lang}/${st.vo === 'M2' ? 'M2' : 'F1'}/${b}-${c + 1}`, p = say.now = { n, i, l: st.lang, T: null, heard: 0, last: 0 };
   lsClear(); LS.src = f + '.mp3'; LS.defaultPlaybackRate = LS.playbackRate = st.rate || 1;
@@ -1036,6 +1037,10 @@ LS.onended = () => { const p = say.now; if (!p) return; if (p.heard >= LS.durati
 for (const e of ['wheel', 'touchmove']) addEventListener(e, () => say.touch = Date.now(), { passive: true });
 $('lsgo').onclick = () => { const h = innerHeight; let i = 0; for (const d of $('text').querySelectorAll('.ch')) if (d.getBoundingClientRect().top < h * .5) i = +d.dataset.i; if (!i) i = Math.max(0, bits(cur).indexOf('0')); lsPlay(cur, i); };
 $('vlis').onclick = () => { const [b, c, v] = split(sel[0]), first = Math.min(...sel.map(k => split(k)[2]), v); sel = []; drawSel(); say.touch = 0; lsPlay(cur, chapters(cur).findIndex(x => x[0] === b && x[1] === c), first - 1); };
+$('spk').onclick = () => { if (say.now) return $('lsx').click(); if (scrollY < 40) return $('lsgo').click(); // 맨 위에서는 처음부터, 중간에서는 화면에 보이는 첫 절부터
+  const t = $('top').getBoundingClientRect().bottom, seen = x => { const r = x?.getBoundingClientRect(); return !!r && r.top >= t - 8 && r.top < innerHeight; }, was = say.was && V(say.was), e = seen(was) ? was : [...$('text').querySelectorAll('p[data-v]')].find(x => x.getBoundingClientRect().top >= t - 8); // 듣다가 닫은 절이 화면에 있으면 거기서부터
+  if (!e) return $('lsgo').click();
+  const [b, c, v] = split(e.dataset.v); lsPlay(cur, chapters(cur).findIndex(x => x[0] === b && x[1] === c), v - 1); };
 $('lsx').onclick = () => { if (LS.paused) LS.play().catch(() => {}); else LS.pause(); };
 $('lsb').onclick = () => lsMove(-15); $('lsn').onclick = () => { say.touch = 0; lsPlay(say.now.n, say.now.i + 1); }; $('lsq').onclick = lsStop;
 $('lsr').onclick = () => { st.rate = RATES[(RATES.indexOf(st.rate || 1) + 1) % 4]; keep(); LS.defaultPlaybackRate = LS.playbackRate = st.rate; lsDraw(); };

@@ -297,7 +297,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
 /* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
 const APP_URL = "https://jbelief.github.io/bible300/";
-const BUILD = "12ede13cba", BUILT = "2026-12-31T15:13:07Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
+const BUILD = "2038943812", BUILT = "2026-12-31T15:41:44Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
 /* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
 const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
 const PLAN = {
@@ -1005,12 +1005,13 @@ let jump = '';
 $('hls').onclick = e => { const k = e.target.closest('[data-hk]')?.dataset.hk; if (!k) return; const [b, c] = split(k); cur = DATES.findIndex((_, i) => chapters(i + 1).some(x => x[0] === b && x[1] === c)) + 1; if ((k[0] === 'n') !== !!fam()) st.lang = k[0] === 'n' ? 'nl' : 'ko'; jump = k; drawToday(); location.hash = 'read'; };
 const cache = {}; let run = 0;
 /* 듣기 */
-const LS = new Audio(), RATES = [1, 1.2, 1.5, .8], say = { have: null, now: null, k: -1, touch: 0 };
+const LS = new Audio(), RATES = [1, 1.2, 1.5, .8], say = { have: null, part: {}, now: null, k: -1, touch: 0 };
 const PLAYI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', STOPI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
+const lsAt = n => say.have?.at.find(x => n <= x[0]);
 const SPKI = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-const lsHave = async () => { try { const r = await fetch('audio/have.json', { cache: 'no-cache' }); if (r.ok) { const h = await r.json(); // 다른 저장소는 저마다 어디까지 있는지 적어 둡니다
-    await Promise.all(h.at.filter(x => x[1].startsWith('http')).map(async x => { try { const m = await (await fetch(x[1] + 'have.json', { cache: 'no-cache' })).json(); for (const l in m.days) h.days[l] = Math.max(h.days[l] || 0, Math.min(m.days[l], x[0])); } catch {} })); say.have = h; } } catch {} lsButton(); };
-const lsOk = () => say.have && cur <= (say.have.days[st.lang] || 0);
+const lsHave = async () => { try { const r = await fetch('audio/have.json', { cache: 'no-cache' }); if (r.ok) say.have = await r.json(); const x = lsAt(cur); // 소리 파일이 다른 저장소에 있으면 그곳의 목록을 봅니다
+    if (x?.[1].startsWith('http')) say.part[x[1]] = (await (await fetch(x[1] + 'have.json', { cache: 'no-cache' })).json()).days; } catch {} lsButton(); };
+const lsOk = () => { const x = say.have && lsAt(cur); return !!x && cur <= ((x[1].startsWith('http') ? say.part[x[1]] : say.have.days)?.[st.lang] || 0); };
 const lsButton = () => { const h = say.have, on = lsOk(); $('lsgo').hidden = !on || !!say.now; const pl = !!say.now && !LS.paused; $('spk').hidden = !on; $('spk').innerHTML = pl ? STOPI : SPKI; $('spk').setAttribute('aria-label', pl ? $L`잠시 멈춤` : $L`듣기`); $('lsgo').textContent = $L`▶ 듣기 (AI 음성)`; $('vlis').hidden = !on; $('lsno').hidden = !h || on;
   if (h && !on) $('lsno').textContent = $L`이 날의 듣기 음성은 준비하고 있습니다.`; };
 const lsName = (n, i) => { const [b, c] = chapters(n)[i], l = VER[st.lang][2]; return PLAN[l][b] + (PLAN.cnt[b] > 1 ? ` ${c + 1}${l === 'ko' ? (b === 18 ? /*ko*/'편' : /*ko*/'장') : ''}` : ''); };
@@ -1020,7 +1021,7 @@ const lsDraw = () => { const p = say.now, on = !!p && !$('read').hidden; $('ls')
   $('lst').textContent = lsName(p.n, p.i); $('lsx').innerHTML = LS.paused ? PLAYI : STOPI; $('lsx').setAttribute('aria-label', LS.paused ? $L`이어 듣기` : $L`잠시 멈춤`); $('lsr').textContent = (st.rate || 1) + '×'; $('lsv').textContent = st.vo === 'M2' ? $L`남성` : $L`여성`; $('lsn').disabled = p.i + 1 >= chapters(p.n).length; $('lsn').style.opacity = $('lsn').disabled ? .3 : ''; };
 const lsStop = () => { say.was = $('text').querySelector('.say')?.dataset.v; say.now = null; LS.pause(); LS.removeAttribute('src'); lsClear(); lsDraw(); };
 const lsPlay = (n, i, verse = 0) => { // iPhone은 누른 그 순간에 play()를 불러야 소리가 납니다
-  const [b, c] = chapters(n)[i], base = say.have.at.find(x => n <= x[0])[1], f = `${base}${st.lang}/${st.vo === 'M2' ? 'M2' : 'F1'}/${b}-${c + 1}`, p = say.now = { n, i, l: st.lang, T: null, heard: 0, last: 0 };
+  const [b, c] = chapters(n)[i], base = lsAt(n)[1], f = `${base}${st.lang}/${st.vo === 'M2' ? 'M2' : 'F1'}/${b}-${c + 1}`, p = say.now = { n, i, l: st.lang, T: null, heard: 0, last: 0 };
   lsClear(); LS.src = f + '.mp3'; LS.defaultPlaybackRate = LS.playbackRate = st.rate || 1;
   LS.play().catch(e => { if (say.now === p && e.name === 'NotAllowedError') lsDraw(); });
   fetch(f + '.json').then(r => r.json()).then(T => { if (say.now !== p) return; p.T = T.slice(1); if (verse) { const go = () => { if (say.now === p) p.last = LS.currentTime = p.T[verse]; }; LS.readyState ? go() : LS.addEventListener('loadedmetadata', go, { once: true }); } }).catch(() => {});

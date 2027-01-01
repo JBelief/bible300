@@ -117,7 +117,7 @@ dialog img{width:100%;border-radius:14px;display:block}
 #sky.storm::after{content:"";position:absolute;inset:0 0 auto;height:150px;pointer-events:none;background:linear-gradient(#fff,transparent);opacity:0;animation:flash 11s ease-out infinite}
 @keyframes drift{to{transform:translateX(330px)}}#sky.cloud #wxo .b{animation-name:drift2}@keyframes drift2{to{transform:translateX(210px)}}@keyframes fall{to{transform:translate(-20px,120px)}}@keyframes snow2{to{transform:translate(0,90px)}}@keyframes sway{from{transform:translateX(-6%)}to{transform:translateX(6%)}}@keyframes flash{0%,90%{opacity:0}92%{opacity:.35}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#wxo i,#sky::after{animation:none!important}}
-.rn.hit .run{animation:hit 1s 3}@keyframes hit{50%{transform:translateY(-12px)}}#world.many .rn{width:62px;height:59px}#world.many .run{left:9px;width:44px;height:45px}#world.many .nm{font-size:12px;max-width:61px;padding:0 3px}#world.many .nm.long{font-size:10.5px;line-height:1.450}#roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}#roster button{padding:10px 4px 8px;border-radius:16px;background:var(--track);color:var(--fig);font-size:15px;line-height:1.3;font-weight:700;min-width:0;height:auto}#roster svg{display:block;width:84px;height:80px;margin:0 auto 4px}#roster span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#roster .me{box-shadow:inset 0 0 0 3px var(--lit)}
+.rn.hit .run{animation:hit 1s 3}@keyframes hit{50%{transform:translateY(-12px)}}#world.many .rn{width:62px;height:59px}#world.many .run{left:9px;width:44px;height:45px}#world.many .nm{font-size:12px;max-width:61px;padding:0 3px}#world.many .nm.long{font-size:10.5px;line-height:1.450}.rn .nm.xl{font-size:11.5px;line-height:1.41;letter-spacing:-.02em;padding:0 2px}#world.many .nm.xl{font-size:9.5px;line-height:1.6;letter-spacing:-.03em;padding:0 1px}#roster .xl{font-size:13.5px;letter-spacing:-.02em}#roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}#roster button{padding:10px 4px 8px;border-radius:16px;background:var(--track);color:var(--fig);font-size:15px;line-height:1.3;font-weight:700;min-width:0;height:auto}#roster svg{display:block;width:84px;height:80px;margin:0 auto 4px}#roster span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#roster .me{box-shadow:inset 0 0 0 3px var(--lit)}
 .steps{margin:0;padding-inline-start:24px}.steps li{margin-top:8px}.shi{vertical-align:-4px}.mk .tap{position:absolute;left:-16px;top:-16px;width:32px;height:25px}
 .prose ul{margin:0;padding-inline-start:22px}
 .post{padding:14px 0;border-top:1px solid var(--line)}#posts summary{min-height:48px;font-size:17px}#more{margin-top:14px}.post p{white-space:pre-wrap;margin:3px 0 4px}
@@ -297,7 +297,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
 /* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
 const APP_URL = "https://jbelief.github.io/bible300/";
-const BUILD = "e729d98b11", BUILT = "2027-01-01T07:40:19Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
+const BUILD = "8f546d6885", BUILT = "2027-01-01T07:45:06Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
 /* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
 const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
 const PLAN = {
@@ -530,11 +530,11 @@ const behind = (L, t, a = 0, b = N) => sched(t, a, b) - count(L, t, a, b);
 /* 늦게 참여한 분은 참여한 날(L.since)부터만 셉니다. */
 const tired = (L, t, a = 0, b = N) => { const s = L.since || 1; return level(Math.min(behind(L, t, a, b), sched(t, a, b) - sched(Math.min(s, t), a, b)), t - Math.max(s, DI[a], ...L.filter(x => x <= t))); };
 const stateAt = (L, t, a, b, live = started()) => count(L, t, a, b) === b - a ? 'cheer' : !live ? count(L, t, a, b) ? 'run' : 'stand' : STATE[tired(L, t, a, b)][0];
-const warmUp = (s, id) => s === 'stand' ? 'w' + [...id].reduce((a, c) => a + c.charCodeAt(), 0) % 3 : s; // 시작 전에는 몸을 풉니다
+const warmUp = (s, id, n = 1) => s === 'stand' || (!n && s !== 'faint') ? 'w' + [...id].reduce((a, c) => (a * 31 + c.charCodeAt()) % 1009, 7) % 5 : s; // 아직 출발하지 않은 사람은 몸을 풉니다
 const drawRoad = () => {
   STONES.forEach((e, i) => e.setAttribute('fill', has(i + 1) ? 'var(--lit)' : 'var(--stone)'));
   const p = PTS[Math.max(0, st.done.indexOf('0') < 0 ? N - 1 : st.done.indexOf('0'))], k = .45 + .55 * depth(Math.max(143.5, p.y));
-  $('pin').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${k})`); $('pin').setAttribute('class', 'fig'); lively(put($('pin'), st.av, warmUp(stateAt(parse(st.log, st.since), idx(midnight()), 0, N), 'a')), total(st.done));
+  $('pin').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${k})`); $('pin').setAttribute('class', 'fig'); lively(put($('pin'), st.av, warmUp(stateAt(parse(st.log, st.since), idx(midnight()), 0, N), st.me?.id || 'a', total(st.done))), total(st.done));
 };
 /* 오늘 */
 const message = () => { const t = $('note').value.trim(); return $L`📖 ${cur}일차 읽기 완료!\n${LABELS[cur - 1]} (${total(st.done)}/300일)${t ? '\n\n' + t : ''}`; };
@@ -634,13 +634,13 @@ const crowd = (t, ease) => {
   for (const l of LN) {
     const n = count(l.L, t, 0, N), j = at[n] = (at[n] ?? -1) + 1, row = j % ROWS, c = Math.ceil(all[n] / ROWS), room = n ? XP[n] - (XP[n - 1] ?? 0) : XP[0], x = (XP[n] ?? XP.at(-1)) - CW - (j / ROWS | 0) * Math.min(CW, (room - CW) / Math.max(1, c - 1)), y = 146 + row * ROWH;
     l.n = n; l.x = l.x === undefined || !ease ? x : l.x + (x - l.x) * .15; l.y = l.y === undefined || !ease ? y : l.y + (y - l.y) * .15; far.push(n);
-    l.o.state = warmUp(stateAt(l.L, t, 0, N, gstart()), l.m.id); lively(l.o, n).fun = !clock; l.e.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px)`; const z = Math.round(l.y); if (l.z !== z) l.e.style.zIndex = l.z = z;
+    l.o.state = warmUp(stateAt(l.L, t, 0, N, gstart()), l.m.id, n); lively(l.o, n).fun = !clock; l.e.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px)`; const z = Math.round(l.y); if (l.z !== z) l.e.style.zIndex = l.z = z;
   }
   return Math.max(...far, 0);
 };
 const see = (x, smooth) => $('scroll').scrollTo({ left: x - $('scroll').clientWidth * .55, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
 /* 모인 사람이 많으면 그 무리가 한눈에 들어오게 맞춥니다. */
-const mePos = () => { const l = LN.find(l => l.m.me), w = $('scroll').clientWidth; if (l && !clock && Math.ceil(LN.filter(x => x.n === l.n).length / ROWS) * CW > w * .5) { const c = Math.ceil(LN.filter(x => x.n === l.n).length / ROWS) * CW; return XP[l.n] + Math.max(14, Math.min(44, w - c - 6)) - w * .45; } return l ? l.x + CW / 2 : XP[sched(gnow() + 1, 0, N)] ?? XP.at(-1); };
+const mePos = () => { const l = LN.find(l => l.m.me), w = $('scroll').clientWidth, at = n => LN.filter(x => x.n === n).length; if (l && !clock && at(l.n + 1) > at(l.n) && XP[l.n + 1] + 4 - l.x <= w) return XP[l.n + 1] + Math.min(14, (w - XP[l.n + 1] + l.x) / 2) - w * .45; if (l && !clock && Math.ceil(LN.filter(x => x.n === l.n).length / ROWS) * CW > w * .5) { const c = Math.ceil(LN.filter(x => x.n === l.n).length / ROWS) * CW; return XP[l.n] + Math.max(14, Math.min(44, w - c - 6)) - w * .45; } return l ? l.x + CW / 2 : XP[sched(gnow() + 1, 0, N)] ?? XP.at(-1); };
 const drawWorld = M => {
   const now = gnow(), d = gstart() ? sched(now + 1, 0, N) : 0, front = Math.max(d, ...M.map(m => count(parse(m.log), now, 0, N))), end = Math.min(N, front + 12), first = new Map(), here = {};
   M.forEach(m => { const n = count(parse(m.log), now, 0, N); here[n] = (here[n] || 0) + 1; }); const many = Math.max(0, ...Object.values(here)) > 9; $('world').className = many ? 'many' : ''; [CW, ROWS, ROWH] = many ? [62, 4, 57] : [78, 3, 74]; /* 한 자리에 열 명이 넘으면 작게 네 줄로 */
@@ -651,12 +651,12 @@ const drawWorld = M => {
   for (const [n, b] of first) if (n <= end) s += `<div class="sign" style="left:${(XP[n] + XP[n - 1]) / 2}px">${b[0]}${b.length > 1 ? $L` 외 ${b.length - 1}권` : ''}</div>`;
   s += `<div class="gate" style="left:${XP[0]}px"><b>${$L`출발`}</b></div>` + (d ? `<div class="gate" style="left:${XP[d]}px;width:4px;background:var(--lit);top:128px"><b>${LIVE ? $L`오늘` : $L`예시 날짜`}</b></div>` : '') + (end === N ? `<div class="gate" style="left:${XP[N] + 6}px"><b>${$L`결승선 42.195km`}</b></div>` : '');
   $('world').style.width = XP[end] + (end === N ? 260 : 30) + 'px';
-  $('world').innerHTML = s + M.map((m, i) => `<button class="rn${m.me ? ' me' : ''}" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm${(m.name || '').length > 4 ? ' long' : ''}">${esc(m.name || $L`이름 숨김`)}${m.me && m.pats ? ` ♥${+m.pats}` : ''}</span></button>`).join('');
+  $('world').innerHTML = s + M.map((m, i) => `<button class="rn${m.me ? ' me' : ''}" data-i="${i}"><svg class="run fig" viewBox="-26 -50 52 54" aria-hidden="true"></svg><span class="nm${(m.name || '').length > 4 ? ' long' : ''}${(m.name || '').length > 9 ? ' xl' : ''}">${esc(m.name || $L`이름 숨김`)}${m.me && m.pats ? ` ♥${+m.pats}` : ''}</span></button>`).join('');
 };
 const place = t => { // 선수들을 t 날짜의 자리로
   if (mode === 'road') { crowd(t, !!clock); if (clock) see(LN.some(l => l.m.me) ? mePos() : XP[sched(t + 1, 0, N)] ?? XP.at(-1)); return; }
   const { a, b } = period(), w = $('lanes').clientWidth || 340, span = w - 14 - 58, X = f => f * span;
-  for (const l of LN) { const f = count(l.L, t, a, b) / (b - a); l.x = l.x === undefined || !clock ? f : l.x + (f - l.x) * .18; l.o.state = warmUp(stateAt(l.L, t, a, b, gstart()), l.m.id); lively(l.o, count(l.L, t, 0, N)).fun = !clock; l.svg.style.transform = `translateX(${X(l.x).toFixed(1)}px)`; const nw = l.w ||= l.nm.offsetWidth; l.nm.style.transform = `translateX(${Math.max(6, Math.min(w - 22 - nw, X(l.x) + 29 - nw / 2)).toFixed(1)}px)`; }
+  for (const l of LN) { const f = count(l.L, t, a, b) / (b - a); l.x = l.x === undefined || !clock ? f : l.x + (f - l.x) * .18; l.o.state = warmUp(stateAt(l.L, t, a, b, gstart()), l.m.id, count(l.L, t, 0, N)); lively(l.o, count(l.L, t, 0, N)).fun = !clock; l.svg.style.transform = `translateX(${X(l.x).toFixed(1)}px)`; const nw = l.w ||= l.nm.offsetWidth; l.nm.style.transform = `translateX(${Math.max(6, Math.min(w - 22 - nw, X(l.x) + 29 - nw / 2)).toFixed(1)}px)`; }
   const s = Math.min(1, sched(t + 1, a, b) / (b - a)); $('flag').style.transform = `translateX(${(X(s) + 29).toFixed(1)}px)`; $('flag').hidden = !gstart();
   const g = $('flag').firstElementChild; g.textContent = clock ? $L`일정` : LIVE ? $L`오늘 일정` : $L`일정`; g.style.right = s > .6 ? '6px' : ''; g.style.left = s > .6 ? '' : '6px'; $('goal').firstElementChild.hidden = s > .6;
 };
@@ -700,7 +700,7 @@ const drawRoster = () => {
   const T = few.map((m, i) => { const L = parse(m.log); return [m, !L.includes(0) ? 'cheer' : (gstart() ? L.includes(now) || L[d - 1] > 0 && L[d - 1] <= now : L.some(x => x)) ? 'run' : 'w' + [...m.id].reduce((a, c) => (a * 31 + c.charCodeAt()) % 1009, 7) % 5]; });
   const key = JSON.stringify([M.length, T.map(([m, s]) => [m.id, m.name, m.av, s, !!m.me])]); if (key === rosKey && $('roster').children.length) return; rosKey = key;
   $('roh').textContent = $L`함께 달리는 사람들 ${M.length}명`; $('rop').textContent = gstart() ? $L`오늘 읽은 분은 달리고, 아직인 분은 준비운동을 하고 있습니다. 누르면 다독이거나 달리는 길에서 찾을 수 있습니다.` : $L`모두 준비운동을 하며 1월 1일을 기다리고 있습니다. 누르면 다독이거나 달리는 길에서 찾을 수 있습니다.`;
-  $('roster').innerHTML = T.map(([m]) => `<button data-p="${esc(m.id)}"${m.me ? ' class="me"' : ''}><svg class="fig" viewBox="-28 -52 56 56" aria-hidden="true"></svg><span>${esc(calls(m))}${m.me ? $L` (나)` : ''}</span></button>`).join('');
+  $('roster').innerHTML = T.map(([m]) => `<button data-p="${esc(m.id)}"${m.me ? ' class="me"' : ''}><svg class="fig" viewBox="-28 -52 56 56" aria-hidden="true"></svg><span${calls(m).length > 11 ? ' class="xl"' : ''}>${esc(calls(m))}${m.me ? $L` (나)` : ''}</span></button>`).join('');
   $('roall').hidden = few.length === M.length; $('roall').textContent = $L`${M.length}명 모두 보기`;
   watch.disconnect(); $('roster').querySelectorAll('svg').forEach((s, i) => { lively(put(s, T[i][0].av, T[i][1]), count(parse(T[i][0].log), now, 0, N)); watch.observe(s); });
 };
@@ -737,7 +737,7 @@ const drawGroup = () => {
 /* 선수 카드와 다독이기 */
 const SAY = [$L`기다리고 있어요. 오늘 한 장부터 같이 읽어요.`, $L`쉬어 가도 괜찮아요. 함께라서 든든합니다.`, $L`밀린 날은 천천히, 오늘 분량부터 다시 시작해요.`, $L`기도하고 있습니다. 힘내세요!`];
 const openWho = m => {
-  who = m; const L = parse(m.log, m.since), b = behind(L, gnow()), s = stateAt(L, gnow(), 0, N, gstart()); lively(put($('who').querySelector('svg'), m.av, warmUp(s, m.id)), count(L, gnow(), 0, N));
+  who = m; const L = parse(m.log, m.since), b = behind(L, gnow()), s = stateAt(L, gnow(), 0, N, gstart()); lively(put($('who').querySelector('svg'), m.av, warmUp(s, m.id, count(L, gnow(), 0, N))), count(L, gnow(), 0, N));
   $('wn').textContent = calls(m) + (m.me ? $L` (나)` : ''); $('ws').textContent = $L`300일 가운데 ${count(L, gnow(), 0, N)}일, ${dist(count(L, gnow(), 0, N))}를 달렸고 ${STATE.find(x => x[0] === s)[1]}.${m.me && b > 0 ? $L` 오늘 일정까지 ${b}일 분량이 남았습니다.` : ''}`;
   $('wc').hidden = !!m.me; $('wt').value = SAY[0]; $('wshare').hidden = !m.name; drawSay(); $('who').showModal();
 };

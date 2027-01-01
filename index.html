@@ -303,7 +303,7 @@ button[data-busy][aria-busy=true]::after{content:attr(data-busy);font-size:16px}
 const GROUP_URL = "https://script.google.com/macros/s/AKfycbz_HSiEUx3kyxG7EhOWL0teWc3GUNxs9sW_v73w0AE96uxi8m2eq2RsMjwp6Kq47Zy3PA/exec";
 /* 단톡방 메시지에 붙는 앱 주소. 비워 두면 붙지 않습니다. */
 const APP_URL = "https://jbelief.github.io/bible300/";
-const BUILD = "5a3f8cc493", BUILT = "2027-01-01T17:31:40Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
+const BUILD = "b8913e8bc5", BUILT = "2027-01-01T17:36:09Z"; // 올릴 때 deploy.py가 채웁니다. version.txt와 다르면 새 버전이 있다는 뜻입니다.
 /* 개인정보 안내에 나오는 운영자 이름과 연락처. 공개하기 전에 꼭 적습니다. */
 const OPERATOR = "김종범 (Jongbum Kim), jongbum0977@gmail.com";
 const PLAN = {
@@ -597,7 +597,7 @@ const warmUp = (s, id, n = 1) => s === 'stand' || (!n && s !== 'faint') ? 'w' + 
 const drawRoad = () => {
   STONES.forEach((e, i) => e.setAttribute('fill', has(i + 1) ? 'var(--lit)' : 'var(--stone)'));
   const p = PTS[Math.max(0, st.done.indexOf('0') < 0 ? N - 1 : st.done.indexOf('0'))], k = .45 + .55 * depth(Math.max(143.5, p.y));
-  $('pin').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${k})`); $('pin').setAttribute('class', 'fig'); lively(put($('pin'), st.av, warmUp(stateAt(parse(st.log, st.since), idx(midnight()), 0, N), st.me?.id || 'a', total(st.done))), total(st.done));
+  $('pin').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${k})`); $('pin').setAttribute('class', 'fig'); lively(put($('pin'), myAv(), warmUp(stateAt(parse(st.log, st.since), idx(midnight()), 0, N), st.me?.id || 'a', total(st.done))), total(st.done));
 };
 /* 오늘 */
 const readOn = n => new Date(2027, 0, parse(st.log)[n - 1] || idx(midnight())), onPlan = n => { const t = readOn(n); return DATES.filter(d => d <= t).length === n; }, monthDay = d => UI === 'ko' ? /*ko*/`${d.getMonth() + 1}월 ${d.getDate()}일` : d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
@@ -630,7 +630,7 @@ const drawToday = () => {
   const miss = missed();
   $('late').hidden = !miss.length || miss[0] === cur;
   $('late').textContent = miss.length ? $L`아직 체크하지 않은 날이 ${miss.length}일 있습니다. ${miss[0]}일차부터 이어 읽기. 하루에 이틀치씩 읽으면 ${miss.length}일 만에 따라잡습니다.` : '';
-  const gp = G?.pats || []; $('gotpats').hidden = !st.me || !gp.length; $('gotpats').innerHTML = $L`<h3>나를 다독여 주신 분들</h3>` + gp.slice(0, 3).map(p => `<p>${esc(p.text)}<br><span class="small">${esc(p.name ? nim(p.name) : $L`함께 달리는 분`)}${p.at ? ` (${clockAt(p.at)})` : ''}</span></p>`).join('') + $L`<button class="line" id="replay">다가온 장면 보기</button>`; if ($('replay')) $('replay').onclick = () => rescue('', st.av, stateAt(parse(st.log, st.since), idx(midnight()), 0, N), gp[0].text);
+  const gp = G?.pats || []; $('gotpats').hidden = !st.me || !gp.length; $('gotpats').innerHTML = $L`<h3>나를 다독여 주신 분들</h3>` + gp.slice(0, 3).map(p => `<p>${esc(p.text)}<br><span class="small">${esc(p.name ? nim(p.name) : $L`함께 달리는 분`)}${p.at ? ` (${clockAt(p.at)})` : ''}</span></p>`).join('') + $L`<button class="line" id="replay">다가온 장면 보기</button>`; if ($('replay')) $('replay').onclick = () => rescue('', myAv(), stateAt(parse(st.log, st.since), idx(midnight()), 0, N), gp[0].text);
   const over = t > DATES[N - 1] && n < N; $('fin').hidden = !over; $('late').hidden ||= over;
   if (over) { const k = N - n, e = midnight(); e.setDate(e.getDate() + k - 1);
     $('fh').textContent = [$L`길은 아직 열려 있습니다`, $L`늦게 들어와도 같은 결승선입니다`, $L`오늘 한 걸음이면 충분합니다`, $L`여기까지 온 길이 귀합니다`][Math.round((t - DATES[N - 1]) / 864e5 - 1) % (n ? 4 : 3)];
@@ -853,7 +853,7 @@ $('roall').onclick = () => { rosAll = true; drawRoster(); };
 $('roster').onclick = e => { const b = e.target.closest('[data-p]'), m = b && G.members.find(m => m.id === b.dataset.p); if (m) openWho(m); };
 $('wfind').onclick = () => { $('who').close(); if (mode !== 'road') { seen1 = true; setMode('road'); } const l = LN.find(l => l.m.id === who.id); if (!l) return; $('scroll').scrollIntoView({ block: 'center' }); see(l.x + CW / 2, true); l.e.classList.remove('hit'); void l.e.offsetWidth; l.e.classList.add('hit'); l.e.focus({ preventScroll: true }); };
 const drawGroup = () => {
-  gload(); { const x = LIVE && st.me && G?.members.find(m => m.me); if (x) { x.log = st.log; if (!editing) x.av = st.av; } }
+  gload(); { const x = LIVE && st.me && G?.members.find(m => m.me); if (x) { x.log = st.log; if (!editing) x.av = myAv(); } }
   const me = st.me, in_ = me && !editing; $('join').hidden = in_; $('group').hidden = (LIVE && !me) || editing; $('sample').hidden = LIVE; $('tojoin').hidden = !!me; $('edit').hidden = !me;
   $('joint').textContent = editing ? $L`내 선수와 이름 설정` : $L`함께 달릴 준비하기`; $('joinb').textContent = editing ? $L`저장하기` : $L`참여하기`; $('joinx').hidden = !editing; $('agreeb').hidden = $('already').hidden = editing; $('roomb').hidden = editing || !LIVE || !!room;
   if ($('group').hidden) return;
@@ -891,13 +891,15 @@ $('wo').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { $('wt'
 $('wt').oninput = drawSay; $('wx').onclick = () => $('who').close();
 $('lanes').onclick = e => { const b = e.target.closest('[data-i]'); if (b) openWho(LN[b.dataset.i].m); };
 $('care').onclick = e => { const b = e.target.closest('[data-w]'); if (b) openWho(G.members.find(m => m.id === b.dataset.w)); };
-$('wsend').onclick = e => act(e.target, async () => { const text = $('wt').value.trim(); if (!text) return toast($L`한마디를 적어 주세요.`); if (LIVE) { await call('comfort', { to: who.id, text }); countHugs(true); } else who.pats++; const L = parse(who.log, who.since), s = stateAt(L, gnow(), 0, N, gstart()); $('who').close(); drawGroup(); rescue(st.av, who.av, s, $L`${nim(calls(who))}께 전했습니다. “${text}”`); });
+$('wsend').onclick = e => act(e.target, async () => { const text = $('wt').value.trim(); if (!text) return toast($L`한마디를 적어 주세요.`); if (LIVE) { await call('comfort', { to: who.id, text }); countHugs(true); } else who.pats++; const L = parse(who.log, who.since), s = stateAt(L, gnow(), 0, N, gstart()); $('who').close(); drawGroup(); rescue(myAv(), who.av, s, $L`${nim(calls(who))}께 전했습니다. “${text}”`); });
 $('sx').onclick = () => $('scene').close(); $('scene').onclose = () => SC = null;
 $('wshare').onclick = () => { $('who').close(); send(`${nim(who.name)}, ${$('wt').value.trim()}${APP_URL ? '\n' + APP_URL : ''}`); };
 /* 내 선수 고르기 */
 const LOOK = /^[0-7][0-5]([0-5]{2}(\d(\d{3})?)?)?$/, full = a => (a + '000000').slice(0, 8);
 let room = '', pickAv = full(st.av), mine = null;
-const got = (g, done = st.done, log = st.log, hug = st.hug || 0) => g.of === 'day' ? total(done) >= g.need : g.of === 'hug' ? hug >= g.need : comeback(parse(log))[g.of === 'first' ? 'five' : 'ok'], worn = (av, g) => g.k === 'c' ? !!(gOf(av).c & g.v) : gOf(av)[g.k] === g.v, dress = (av, g) => { const o = gOf(av); o[g.k] = g.k === 'c' ? o.c ^ g.v : o[g.k] === g.v ? 0 : g.v; return gPut(av, o); };
+const got = (g, done = st.done, log = st.log, hug = st.hug || 0) => g.of === 'day' ? total(done) >= g.need : g.of === 'hug' ? hug >= g.need : g.of === 'first' ? comeback(parse(log)).five : comeback(parse(log)).ok || (log === st.log && ((st.seen || []).includes('s1') || gOf(st.av).s === 1)), worn = (av, g) => g.k === 'c' ? !!(gOf(av).c & g.v) : gOf(av)[g.k] === g.v, dress = (av, g) => { const o = gOf(av); o[g.k] = g.k === 'c' ? o.c ^ g.v : o[g.k] === g.v ? 0 : g.v; return gPut(av, o); };
+/* 조건을 채우지 않은 선물은 그리지 않습니다. 다독임과 다시 시작한 선물은 다른 분의 기록만으로 확인할 수 없어 그대로 둡니다. */
+const fair = (av, log) => { const o = gOf(av); if (!o.s && !o.w && !o.c) return av; if (o.s > 6) o.s = 0; if (o.w > 4) o.w = 0; let a = gPut(av, o); for (const g of GIFTS) if ((g.of === 'day' || g.of === 'first') && worn(a, g) && !got(g, flat(log), log)) a = dress(a, g); return a; }, myAv = () => fair(st.av, st.log);
 const giftArt = (g, h) => { const v = (b, x) => { const [, , w, t] = b.split(' '); return `<svg viewBox="${b}" height="${h}" width="${Math.round(h * w / t)}" class="fig" aria-hidden="true">${x}</svg>`; };
   if (g.k === 's') return v('-8 -5.5 17 10.5', GSHOE[g.v](1)); if (g.k === 'c' && g.v === 1) return v('-9 -9 18 18', heart(0, 3, 1.3, '#f0568c', 1) + heart(-5, -3, .7, '#f58fb4', .9) + heart(4, -5.5, .55, '#f58fb4', .7)); if (g.v === 2 && g.k === 'c') return v('-9 -9 18 18', [-7, -5.5, -2.1, 2.1, 5.5, 7].map((x, i) => bloom(x, [-5, .5, 4, 4, .5, -5][i], 1.1, PETAL[i % 2])).join('')); if (g.k === 'c' && g.v === 4) return v('-6.5 -3 13 15', LAMP); if (g.k === 'c' && g.v === 32) return v('-7 -10 14 13', '<path d="M0 1.5Q.3-2.5 0-4.5M0-4.5Q-4.5-4-4.8-7.5-.8-7.8 0-4.5zM0-4.5Q3.8-4.8 3.6-8 .4-7.6 0-4.5z" stroke="#2c7a3d" stroke-width=".7" style="fill:#7cc45c"/><path d="M-3.5 1.8h7" stroke="#7a4a2c" stroke-width="1.4"/>');
   const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); figure(d, gPut(full(st.av).slice(0, 5), { s: 0, w: 0, c: 0, [g.k]: g.v }), 'stand'); return v(g.k === 'c' ? '-17 -45 28 49' : '-13 -45 26 49', d.innerHTML).replace('<svg ', '<svg style="--fig:currentColor" '); };
@@ -905,7 +907,7 @@ const box = (c, d) => `<path d="M-13-16h26V2h-26z" stroke="${d}" stroke-width="1
 const drawGifts = () => {
   const n = total(st.done), DG = GIFTS.filter(g => g.of === 'day'), nx = DG.find(g => g.need > n), last = nx ? nx.need - GIFT : DG.at(-1).need, goal = nx ? nx.need : N, lab = g => g.of === 'day' ? $L`${g.need}일` : g.of === 'first' ? $L`이어서 ${g.need}일` : g.of === 'hug' ? (g.need === 1 ? $L`첫 다독임` : $L`다독임 ${g.need}번`) : $L`깜짝 선물`;
   const cb = comeback(parse(st.log)); $('gnext').textContent = (cb.five || cb.rest ? '' : $L`앞으로 ${AGAIN - cb.run}일을 이어 읽으시면 첫 선물이 도착합니다. `) + (n === N ? $L`읽은 날 선물을 모두 받고 완주까지 하셨습니다!` : nx ? $L`다음 선물까지 ${goal - n}일 남았습니다.` : $L`완주 메달까지 ${goal - n}일 남았습니다.`); $('gbar').firstElementChild.style.width = Math.max(3, 100 * (n - last) / (goal - last)) + '%';
-  const tile = (g, i) => got(g) ? `<button data-g="${i}" aria-pressed="${worn(st.av, g)}"><span class="art">${giftArt(g, g.k === 's' ? 46 : 68)}</span><span>${g.name}</span></button>` : `<div class="no"><span class="art"><svg viewBox="-17 -34 34 38" width="44" height="49" class="fig" aria-hidden="true">${box('#0000', 'currentColor')}${lid('#0000', 'currentColor')}</svg></span><span>${lab(g)}</span></div>`;
+  const tile = (g, i) => got(g) ? `<button data-g="${i}" aria-pressed="${worn(myAv(), g)}"><span class="art">${giftArt(g, g.k === 's' ? 46 : 68)}</span><span>${g.name}</span></button>` : `<div class="no"><span class="art"><svg viewBox="-17 -34 34 38" width="44" height="49" class="fig" aria-hidden="true">${box('#0000', 'currentColor')}${lid('#0000', 'currentColor')}</svg></span><span>${lab(g)}</span></div>`;
   for (const [id, f] of [['gifts', g => g.of === 'day' || g.of === 'first'], ['gifts2', g => g.of === 'hug' || g.of === 'back']]) $(id).innerHTML = GIFTS.map((g, i) => f(g) ? tile(g, i) : '').join('');
   const h = st.hug || 0, hx = HUGS.find(x => x > h); $('ghug').hidden = !st.me; $('ghug').textContent = $L`지금까지 ${h}번 다독이셨습니다.` + (hx ? $L` ${hx - h}번 더 다독이시면 선물을 드립니다.` : '');
 };
@@ -913,7 +915,7 @@ const drawGifts = () => {
 let hugAt = 0; const countHugs = async force => { if (!LIVE || !st.me || (!force && Date.now() - hugAt < 6e5)) return; hugAt = Date.now(); try { const b = await call('book'), n = b.sent?.length || 0, was = st.hug || 0; if (n <= was) return; const fresh = GIFTS.filter(g => g.of === 'hug' && was < g.need && n >= g.need); st.hug = n; keep(); drawGifts(); drawPick(); queue(fresh); } catch { hugAt = 0; } };
 /* 선물을 입고 저장합니다. 진행 중인 맞추기가 끝난 뒤에 보내 예전 모습으로 되돌아가지 않게 합니다. */
 const wear = async g => {
-  const old = st.av, av = dress(st.av, g), put1 = a => { st.av = a; if (!editing) pickAv = full(a); keep(); drawPick(); draw(); }; put1(av);
+  const old = st.av, av = dress(myAv(), g), put1 = a => { st.av = a; if (!editing) pickAv = full(a); keep(); drawPick(); draw(); }; put1(av);
   if (LIVE && st.me) try { if (busy) await busy; merge(await call('list')); put1(av); await call('save', { log: st.log, av }); st.base = st.log; st.dirty = false; keep(); } catch (e) { put1(old); throw e; }
 };
 /* 축하 장면: 10일마다 꽃가루와 한마디, 선물 받는 날에는 상자가 열립니다. */
@@ -929,9 +931,9 @@ const openJoy = ({ g, n, two, t3 }, more = '') => {
   $('jh').textContent = on === 'day' ? $L`${g.need}일 선물이 도착했습니다!` : on === 'first' ? $L`시작이 반입니다!` : on === 'hug' ? $L`따뜻한 마음에 드리는 선물입니다!` : on ? $L`다시 함께 달리니 참 좋습니다!` : t3 ? $L`작심삼일을 넘으셨습니다!` : n < 100 ? $L`${n}일을 읽으셨습니다!` : n < 200 ? $L`${n}일, 정말 대단하십니다!` : $L`${n}일, 참으로 놀랍습니다!`;
   $('jp').textContent = (more ? more + ' ' : '') + (on === 'day' ? $L`${WHO}${PRAISE[g.need / CHEER - 1]} 선물은 ${g.name}입니다.` : on === 'first' ? $L`${who}처음으로 ${AGAIN}일을 이어서 읽으셨습니다. 겨자씨처럼 작은 시작이 크게 자라기를 응원합니다! 선물은 ${g.name}입니다.` : on === 'back' && two ? $L`선물이 하나 더 있습니다. 다시 내디디신 걸음을 기뻐하며 드립니다. 선물은 ${g.name}입니다.` : on === 'hug' ? g.need === 1 ? $L`${who}처음으로 다독임을 보내 주셨습니다. 고맙습니다! 선물은 ${g.name}입니다.` : $L`${who}함께 달리는 분들을 ${g.need}번이나 다독여 주셨습니다. 고맙습니다! 선물은 ${g.name}입니다.` : on ? $L`${who}${AGAIN}일을 이어서 읽으셨습니다. 이 걸음을 축하하며 드리는 선물은 ${g.name}입니다.` : t3 ? $L`${who}처음으로 ${THREE}일을 이어서 읽으셨습니다. ${AGAIN - THREE}일만 더 이어 읽으시면 작은 선물이 기다리고 있습니다.` : WHO + PRAISE[Math.min(PRAISE.length, Math.max(1, n / CHEER | 0)) - 1]);
   $('jn').textContent = t3 ? '' : on && on !== 'day' ? $L`"내 기록"의 선물 칸에서 언제든 착용하고 벗을 수 있습니다.` : nx ? $L`다음 선물까지 ${nx.need - n}일 남았습니다.` : $L`완주 메달까지 ${N - n}일 남았습니다.`;
-  $('jw').hidden = !g || worn(st.av, g); $('jw').textContent = g?.k === 's' ? $L`바로 신어 보기` : $L`바로 착용하기`; $('jx').textContent = g ? $L`나중에 하기` : $L`계속 달리기`; $('jx').className = g ? 'line' : 'main';
+  $('jw').hidden = !g || worn(myAv(), g); $('jw').textContent = g?.k === 's' ? $L`바로 신어 보기` : $L`바로 착용하기`; $('jx').textContent = g ? $L`나중에 하기` : $L`계속 달리기`; $('jx').className = g ? 'line' : 'main';
   $('js').innerHTML = '<path d="M0 0h240v110H0z" style="fill:var(--track)"/><g id="jr"></g><path d="M0 92h240" stroke="var(--chalk)" stroke-width="1.5"/><g id="jb"></g><g id="jm"></g><g id="jc"></g>';
-  JOY = { t: 0, g, o: figure($('jm'), st.av, 'cheer'), x: g ? 88 : 120, c: Array.from({ length: g ? 26 : 18 }, () => [Math.random() * 240, Math.random(), 22 + Math.random() * 26, Math.random() * 6, PAPER[Math.random() * 6 | 0]]) }; if (calm.matches) JOY.t = 3; if (!$('joy').open) $('joy').showModal(); $('jh').focus(); joy(0);
+  JOY = { t: 0, g, o: figure($('jm'), myAv(), 'cheer'), x: g ? 88 : 120, c: Array.from({ length: g ? 26 : 18 }, () => [Math.random() * 240, Math.random(), 22 + Math.random() * 26, Math.random() * 6, PAPER[Math.random() * 6 | 0]]) }; if (calm.matches) JOY.t = 3; if (!$('joy').open) $('joy').showModal(); $('jh').focus(); joy(0);
 };
 const joy = dt => {
   if (!JOY) return; const J = JOY, t = J.t += dt; J.o.draw(dt); $('jm').setAttribute('transform', `translate(${J.x} 90) scale(1.250)`);
@@ -941,7 +943,7 @@ const joy = dt => {
   $('jb').innerHTML = `<g transform="translate(160 90) rotate(${shake.toFixed(1)})">${box('#e5484d', '#ffe3a3')}</g><g transform="translate(160 ${(90 - 6 * k).toFixed(1)}) scale(${(.25 + .85 * k).toFixed(2)})" opacity="${k.toFixed(2)}"><g transform="translate(0 ${(-34 * k).toFixed(1)})">${k ? h : ''}</g></g><g transform="translate(${(160 + shake * .3 + 30 * k).toFixed(1)} ${(90 - 26 * Math.sin(Math.PI * k) + 15 * k).toFixed(1)}) rotate(${(shake + 78 * k).toFixed(0)})" opacity="${(1 - .0 * k).toFixed(1)}">${lid('#e5484d', '#ffe3a3')}</g>`;
 };
 $('jx').onclick = () => $('joy').close(); $('joy').onclose = () => { JOY = null; $('js').innerHTML = ''; setTimeout(nextJoy, 250); }; $('scene').addEventListener('close', () => setTimeout(nextJoy, 250));
-$('jw').onclick = e => act(e.target, async () => { const g = JOY?.g; if (!g) return; await wear(g); if (!JOY) return; JOY.o = figure($('jm'), st.av, 'run'); $('jw').hidden = true; $('jx').textContent = $L`계속 달리기`; $('jx').className = 'main'; });
+$('jw').onclick = e => act(e.target, async () => { const g = JOY?.g; if (!g) return; await wear(g); if (!JOY) return; JOY.o = figure($('jm'), myAv(), 'run'); $('jw').hidden = true; $('jx').textContent = $L`계속 달리기`; $('jx').className = 'main'; });
 $('gifts').onclick = $('gifts2').onclick = e => { const b = e.target.closest('[data-g]'); if (b) act(b, () => wear(GIFTS[b.dataset.g])); };
 const drawPick = () => {
   $('pc').innerHTML = COL.map((c, i) => `<button type="button" data-k="${i}" aria-pressed="${HUE(pickAv) === i}" aria-label="${CNAME[i]}"><i style="background:${c};box-shadow:inset 0 0 0 1px #0005"></i></button>`).join('');
@@ -953,7 +955,7 @@ const drawPick = () => {
   put($('me1').querySelector('svg'), pickAv, 'run');
 };
 ['pc', 'pa', 'pw', 'ps', 'pg'].forEach((k, i) => $(k).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const n = +b.dataset.k; pickAv = b.dataset.g ? dress(pickAv, GIFTS[b.dataset.g]) : i ? pickAv.slice(0, i) + n + pickAv.slice(i + 1) : n % 8 + pickAv.slice(1, 4) + (+pickAv[4] - pickAv[4] % 2 + (n > 7 ? 1 : 0)) + pickAv.slice(5); if (!b.dataset.g && (i === 2 || i === 3)) pickAv = gPut(pickAv, { ...gOf(pickAv), [i === 2 ? 'w' : 's']: 0 }); drawPick(); $(k).querySelector(b.dataset.g ? `[data-g="${b.dataset.g}"]` : `[data-k="${b.dataset.k}"]:not([data-g])`).focus(); });
-$('edit').onclick = () => { editing = true; pickAv = full(st.av); $('name').value = st.me.name; $('hide').value = st.me.hide ? '1' : ''; drawPick(); drawGroup(); scrollTo(0, 0); };
+$('edit').onclick = () => { editing = true; pickAv = full(myAv()); $('name').value = st.me.name; $('hide').value = st.me.hide ? '1' : ''; drawPick(); drawGroup(); scrollTo(0, 0); };
 $('tojoin').onclick = () => $('join').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
 $('joinx').onclick = () => { editing = false; drawGroup(); };
 const ERR = { code: $L`참여 코드가 맞지 않습니다. 운영자에게 확인해 주세요.`, key: $L`이 이름의 기록을 확인할 수 없습니다. 운영자에게 알려 주세요.`, gone: $L`참여 기록을 찾지 못했습니다. 다시 참여해 주세요.`, agree: $L`개인정보 안내에 동의해 주세요.`, again: $L`오늘은 이미 이분을 다독이셨습니다. 마음이 잘 전해졌을 거예요.`, gone2: $L`이분은 함께 읽기에서 나가셨습니다.`, closed: $L`통독이 끝나 함께 읽기 기록을 모두 지웠습니다.`, full: $L`더 저장할 자리가 없습니다. 운영자에게 알려 주세요.` };
@@ -964,7 +966,7 @@ const call = async (a, more = {}, me = st.me) => {
   try {
     const r = await fetch(GROUP_URL, { method: 'POST', body: JSON.stringify(look({ a, ...me, av: st.av, ...more })), signal: c.signal }), j = await r.json();
     if (!j.ok) throw Object.assign(new Error(ERR[j.error] || $L`저장하지 못했습니다. 잠시 뒤 다시 해 주세요.`), { known: j.error });
-    if (j.members) { G = j; err = ''; } return j;
+    if (j.members) { j.members.forEach(x => { x.raw = x.av; x.av = fair(x.av, x.log); }); G = j; err = ''; } return j;
   } catch (e) { throw e.known ? e : new Error($L`인터넷에 연결되지 않았습니다. 기록은 이 휴대폰에 남아 있습니다.`); } finally { clearTimeout(k); }
 };
 let again = false, retry, wait = 1e4; // 저장하지 못한 기록은 20초, 40초, ... 5분 간격으로 다시 보냅니다
@@ -972,7 +974,7 @@ let again = false, retry, wait = 1e4; // 저장하지 못한 기록은 20초, 40
 const merge = r => {
   const m = r.members.find(x => x.me); if (!m || !st.me) return '';
   if (/^[0-9a-z]{600}$/.test(m.log)) st.log = DATES.map((_, i) => { const at = s => s.substr(i * 2, 2), a = at(st.log); return st.base ? (a !== at(st.base) ? a : at(m.log)) : a === '00' ? at(m.log) : a; }).join('');
-  st.done = flat(st.log); st.base = m.log; st.me.name = m.name; st.me.hide = m.hide; if (LOOK.test(m.av)) { if (m.av.length > 2 || st.av.slice(0, 2) !== m.av) st.av = m.av; if (!editing) { pickAv = full(st.av); drawPick(); } }
+  st.done = flat(st.log); st.base = m.log; st.me.name = m.name; st.me.hide = m.hide; if (LOOK.test((m.raw ?? m.av))) { if ((m.raw ?? m.av).length > 2 || st.av.slice(0, 2) !== (m.raw ?? m.av)) st.av = (m.raw ?? m.av); if (!editing) { pickAv = full(myAv()); drawPick(); } }
   st.dirty = st.log !== m.log; keep(); return m.log;
 };
 const sync = () => {
